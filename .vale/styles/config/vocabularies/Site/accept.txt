@@ -1,4 +1,5 @@
 Architecting
+Bitwarden
 Boxicons
 Brooksource
 cookieless
