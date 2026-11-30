@@ -54,7 +54,7 @@
 		"hast-util-to-mdast": "^10.1.4",
 		"markdownlint-cli2": "^0.24.2",
 		"mdast-util-to-markdown": "^2.2.4",
-		"mdsvex": "^0.12.8",
+		"mdsvex": "^1.1.0",
 		"playwright": "^1.58.1",
 		"prettier": "^3.8.1",
 		"prettier-plugin-svelte": "^4.1.1",
