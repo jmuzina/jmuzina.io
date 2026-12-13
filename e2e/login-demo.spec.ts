@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { tabKey } from './helpers';
+import { expectSiteFocusRing, getSiteFocusRing, tabKey } from './helpers';
 
 const POST = '/blog/nobody-typed-your-password';
 
@@ -166,21 +166,9 @@ test.describe('the always-enabled mode', () => {
 		await expect(logEntries(demo).first()).toHaveText(/^submit password: [1-9]/);
 	});
 
-	test('every control shows the link focus ring', async ({ page, browserName }) => {
+	test('every control shows the site focus ring', async ({ page, browserName }) => {
 		const demo = await openDemo(page, 'submit');
-		const ring = await page.evaluate(() => {
-			const link = document.createElement('a');
-			link.href = '#';
-			document.querySelector('main')!.append(link);
-			const style = getComputedStyle(link);
-			const ring = {
-				'outline-width': style.outlineWidth,
-				'outline-color': style.outlineColor,
-				'outline-offset': style.outlineOffset
-			};
-			link.remove();
-			return ring;
-		});
+		const ring = await getSiteFocusRing(page);
 		const controls = [
 			demo.getByLabel('Email'),
 			demo.getByLabel('Password'),
@@ -191,10 +179,7 @@ test.describe('the always-enabled mode', () => {
 		await controls[0].click();
 		for (const control of controls) {
 			await expect(control).toBeFocused();
-			await expect(control).toHaveCSS('outline-style', 'solid');
-			for (const [property, value] of Object.entries(ring)) {
-				await expect(control).toHaveCSS(property, value);
-			}
+			await expectSiteFocusRing(control, ring);
 			await page.keyboard.press(tabKey(browserName));
 		}
 	});
