@@ -8,12 +8,7 @@
 			label: 'Waits for a keystroke',
 			caption: 'Demo: the button waits for a keystroke'
 		},
-		{ mode: 'submit', label: 'Always enabled', caption: 'Demo: the button is always enabled' },
-		{
-			mode: 'autofill-aware',
-			label: 'Waits for input or autofill',
-			caption: 'Demo: the button waits for input or autofill'
-		}
+		{ mode: 'submit', label: 'Always enabled', caption: 'Demo: the button is always enabled' }
 	];
 </script>
 
@@ -185,18 +180,6 @@
 						return field.value;
 					});
 				});
-			}
-
-			if (mode === 'autofill-aware') {
-				var update = function () {
-					button.disabled = !fields.every(function (field) {
-						return field.value !== '' || isAutofilled(field);
-					});
-				};
-				form.addEventListener('input', update);
-				form.addEventListener('change', update);
-				form.addEventListener('animationstart', update);
-				update();
 			}
 
 			// invalid doesn't bubble

@@ -9,12 +9,7 @@ const MODES = [
 		link: 'Waits for a keystroke',
 		caption: 'Demo: the button waits for a keystroke'
 	},
-	{ mode: 'submit', link: 'Always enabled', caption: 'Demo: the button is always enabled' },
-	{
-		mode: 'autofill-aware',
-		link: 'Waits for input or autofill',
-		caption: 'Demo: the button waits for input or autofill'
-	}
+	{ mode: 'submit', link: 'Always enabled', caption: 'Demo: the button is always enabled' }
 ] as const;
 type Mode = (typeof MODES)[number]['mode'];
 
@@ -103,35 +98,6 @@ test.describe('the keystroke mode', () => {
 		await demo.getByLabel('Password').pressSequentially('x');
 
 		await expect(demo.getByRole('button', { name: 'Log in' })).toBeEnabled();
-	});
-});
-
-test.describe('the input-or-autofill mode', () => {
-	test('enables when a script fills it, without key presses', async ({ page }) => {
-		const demo = await openDemo(page, 'autofill-aware');
-		await expect(demo.getByRole('button', { name: 'Log in' })).toBeDisabled();
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
-
-		await expect(demo.getByRole('button', { name: 'Log in' })).toBeEnabled();
-	});
-
-	test('disables again when a field is emptied', async ({ page }) => {
-		const demo = await openDemo(page, 'autofill-aware');
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
-		await demo.getByLabel('Password').fill('');
-
-		await expect(demo.getByRole('button', { name: 'Log in' })).toBeDisabled();
-	});
-
-	test('still validates on submit', async ({ page }) => {
-		const demo = await openDemo(page, 'autofill-aware');
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
-		await demo.getByLabel('Email').fill('not an email');
-		await demo.getByRole('button', { name: 'Log in' }).click();
-
-		await expect(demo.getByLabel('Email')).toBeFocused();
-		await expect(logEntries(demo).first()).toHaveText(/^invalid email: /);
-		await expect(demo.getByRole('status')).toHaveText('');
 	});
 });
 
