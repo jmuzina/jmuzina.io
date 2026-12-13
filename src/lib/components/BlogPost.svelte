@@ -87,7 +87,7 @@
 					<!-- decorative: the section being read, so the button's name stays "On this page" -->
 					<span
 						aria-hidden="true"
-						class="toc-current truncate text-surface-700-300 group-open:invisible"
+						class="toc-current pointer-events-none truncate text-surface-700-300 group-open:invisible"
 					></span>
 				</summary>
 				<div class="max-h-[60svh] overflow-y-auto overscroll-contain pb-3">
