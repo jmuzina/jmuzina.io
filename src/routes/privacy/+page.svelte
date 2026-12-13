@@ -45,6 +45,47 @@
 		<p>Legal basis: legitimate interest in understanding and improving this site.</p>
 	</section>
 
+	<section class="flex flex-col gap-2" id="comments">
+		<h2 class="text-xl">Comments</h2>
+		<p>Reading comments collects nothing. When you post a comment or a reply, the site stores:</p>
+		<ul class="list-disc ps-6">
+			<li>your comment and the post it belongs to</li>
+			<li>the name you give, if any, which is shown with the comment</li>
+			<li>the email address you give, if any, which is never shown</li>
+			<li>
+				your IP address, anonymized before storage (the last byte of an IPv4 address, the last 80
+				bits of an IPv6 address)
+			</li>
+			<li>the time you posted</li>
+		</ul>
+		<p>
+			Only the comment is required. Without a name, it is shown as "Anonymous". I use this data to
+			publish your comment, to moderate comments, and to limit how often one address can post, which
+			keeps spam out.
+		</p>
+		<p>
+			Every comment waits for my approval. To moderate it, the server emails me the comment, your
+			name, email address and anonymized IP address, through my email provider. Moderation emails
+			stay in my mailbox until I delete them.
+		</p>
+		<p>
+			Posting sets one cookie, named <code>comment-</code> followed by a number. It holds a signed token
+			that lets you edit or delete your comment, is only sent with requests for that post, and expires
+			after 15 minutes. It is strictly necessary for a feature you asked for, so the site doesn't ask
+			for consent to it. Reading the site sets no cookies.
+		</p>
+		<p>
+			Legal basis: your consent, given by posting. You can withdraw it by deleting your comment in
+			the first 15 minutes, or at any time by emailing me (see below) to delete it.
+		</p>
+		<p>
+			Retention: published comments are kept until you ask me to delete them or I remove them.
+			Comments I don't approve are deleted within 60 days. If you delete a comment that has replies,
+			a "Deleted comment" placeholder stays so the replies make sense; its stored email and
+			anonymized IP address are removed on request.
+		</p>
+	</section>
+
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Server logs</h2>
 		<p>
@@ -65,9 +106,13 @@
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Where data is stored</h2>
 		<p>
-			The site and the analytics service run on a server provided by OVHcloud, located in Virginia,
-			USA.
+			The site, its analytics and its comments run on one server, provided by OVHcloud and located
+			in Virginia, USA. Everything this site collects (analytics, server logs and comments) is sent
+			to and stored on that server. If you are outside the US, visiting or commenting sends your
+			data to the US. US law applies to it there, and it may not protect your data as well as the
+			law where you live, such as the GDPR in the EU and the UK.
 		</p>
+		<p>Moderation emails are also stored by my email provider.</p>
 	</section>
 
 	<section class="flex flex-col gap-2">

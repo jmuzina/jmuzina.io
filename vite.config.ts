@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-node';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import devtoolsJson from 'vite-plugin-devtools-json';
@@ -52,7 +52,10 @@ export default defineConfig({
 		markdown(),
 		sveltekit({
 			adapter: adapter({ precompress: true }),
-			paths: { origin: process.env.SITE_ORIGIN || 'https://jmuzina.io' }
+			paths: { origin: process.env.SITE_ORIGIN || 'https://jmuzina.io' },
+			// Form posts must come from paths.origin. The e2e run serves this origin's pages on
+			// localhost, so playwright.config.ts adds that origin here.
+			csrf: { trustedOrigins: process.env.CSRF_TRUSTED_ORIGINS?.split(',') ?? [] }
 		}),
 		devtoolsJson()
 	],

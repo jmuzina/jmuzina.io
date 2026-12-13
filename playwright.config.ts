@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import { FAKE_ISSO_SALT, FAKE_OWNER_EMAIL, fakeIssoPort } from './e2e/fake-isso.ts';
 import { e2ePort } from './src/lib/e2e-port.ts';
 
 // The config's directory, not the cwd, so the port doesn't depend on where Playwright starts.
 const port = e2ePort(import.meta.dirname);
+const issoPort = fakeIssoPort(port);
 
 // Runs against the built site: csr is off, so behavior lives in inline scripts, and only the
 // built site runs them on the prerendered HTML a visitor gets.
@@ -23,14 +25,31 @@ export default defineConfig({
 		baseURL: `http://localhost:${port}`,
 		trace: 'retain-on-failure'
 	},
-	webServer: {
-		command: `pnpm run build && pnpm run preview --port ${port} --strictPort`,
-		url: `http://localhost:${port}`,
-		// A server already on the port may be stale or another checkout's, so fail instead of
-		// testing it.
-		reuseExistingServer: false,
-		timeout: 120_000
-	},
+	// A server already on a port may be stale or another checkout's, so fail instead of testing it.
+	webServer: [
+		{
+			command: `pnpm exec node e2e/fake-isso.ts ${port}`,
+			url: `http://127.0.0.1:${issoPort}/__fake/comments`,
+			reuseExistingServer: false
+		},
+		{
+			command: 'pnpm run build && pnpm exec node build',
+			url: `http://localhost:${port}`,
+			reuseExistingServer: false,
+			timeout: 120_000,
+			env: {
+				HOST: '127.0.0.1',
+				PORT: String(port),
+				// pages carry the production origin, so form posts from localhost need trusting
+				CSRF_TRUSTED_ORIGINS: `http://localhost:${port}`,
+				// WebKit drops Secure cookies from http://localhost
+				INSECURE_COOKIES: '1',
+				ISSO_URL: `http://127.0.0.1:${issoPort}`,
+				ISSO_HASH_SALT: FAKE_ISSO_SALT,
+				OWNER_EMAIL: FAKE_OWNER_EMAIL
+			}
+		}
+	],
 	projects: [
 		{ name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] }, grepInvert: /@no-js/ },
 		{ name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] }, grepInvert: /@no-js/ },

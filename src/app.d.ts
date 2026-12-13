@@ -3,7 +3,10 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			// the request came through the site owner's WireGuard tunnel (src/hooks.server.ts)
+			owner: boolean;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

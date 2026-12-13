@@ -10,6 +10,7 @@
 	import { tocHeadings } from '#lib/markdown/heading-anchors.ts';
 	import { buildTocTree, MIN_TOC_HEADINGS } from '#lib/toc.ts';
 	import TocList from './TocList.svelte';
+	import { COMMENTS_SLOT } from '#lib/comments.ts';
 
 	// mdsvex spreads the frontmatter as props, beside what its plugins left
 	let {
@@ -248,6 +249,11 @@
 		})();
 	</script>
 </article>
+
+<!-- After the article and its script, so streaming the comments in (src/hooks.server.ts) holds up
+     neither. -->
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- a fixed marker -->
+{@html COMMENTS_SLOT}
 
 <style>
 	/* Scroll padding belongs on <html>, which no class in this component can reach. It keeps

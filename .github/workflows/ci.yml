@@ -203,7 +203,7 @@ jobs:
       - name: Check for changed deployment
         id: changes
         run: |
-          changes=$(rsync -azcnO --delete --itemize-changes build/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:")
+          changes=$(rsync -azcnO --delete --itemize-changes build/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:app/")
           if [ -z "$changes" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No changes. Skipping deployment."
@@ -212,7 +212,11 @@ jobs:
             echo "$changes"
           fi
 
+      # The site is a Node server (adapter-node), run by a systemd user service, so a new build
+      # needs a restart. In app/, not the home directory, so --delete leaves the service's own
+      # files alone. Setup: VPS.md.
       - name: Deploy
         if: steps.changes.outputs.changed == 'true'
         run: |
-          rsync -azcO --delete build/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:"
+          rsync -azcO --delete build/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:app/"
+          ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" systemctl --user restart site
