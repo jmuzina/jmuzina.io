@@ -8,7 +8,7 @@ description: Why some login buttons stay disabled after a password manager fills
 	import LoginDemo from './LoginDemo.svelte';
 </script>
 
-**Draft notes**
+*Draft notes*
 DRAFT. Not for publishing as is.
 
 - Reader: people who build forms and design systems. Cut whatever doesn't help them build a
@@ -392,7 +392,7 @@ but passwords still carry most logins.]
 [Draft: Close on the hook. The space you typed and deleted was a fake keystroke for a form
 that wanted proof of a person. The fix is deleting one `disabled` attribute.]
 
-**Draft notes**
+*Draft notes*
 Sources to cite (find and check each link before publishing):
 
 - [GOV.UK Design System, Button component](https://design-system.service.gov.uk/components/button/): disabled buttons guidance
