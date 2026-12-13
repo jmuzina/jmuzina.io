@@ -75,6 +75,18 @@ Opening paragraph.
 		);
 	});
 
+	it('leaves out HTML comments, which are notes to the build', () => {
+		const commented = `${source}
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<!-- A note
+   over two lines -->
+<div tabindex="0">Table</div>
+`;
+		expect(postToMarkdown(post, commented)).toBe(
+			'# A post\n\nPublished Jan 1, 2026.\n\nAbout it\n\nOpening paragraph.\n\n## A section\n\n<div tabindex="0">Table</div>\n'
+		);
+	});
+
 	it('keeps scripts and styles that are code examples', () => {
 		const examples = `Load it with \`<script src>\`.
 
@@ -87,6 +99,7 @@ Opening paragraph.
 
 ~~~svelte
 <style>p {}</style>
+<!-- a comment in an example -->
 ~~~`;
 		expect(postToMarkdown(post, `${source}\n${examples}\n`)).toBe(
 			`# A post\n\nPublished Jan 1, 2026.\n\nAbout it\n\nOpening paragraph.\n\n## A section\n\n${examples}\n`

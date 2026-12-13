@@ -77,6 +77,38 @@ test.describe('section links', () => {
 	});
 });
 
+// A page opened at a #fragment, as the demo's mode links do, keeps the reader's place by hand
+test('Back between sections after opening one returns to where the reader was', async ({
+	page
+}) => {
+	const ids = await page
+		.goto(postPath!)
+		.then(() =>
+			page.locator('article :is(h2, h3)[id]').evaluateAll((headings) => headings.map((h) => h.id))
+		);
+	// mid-page, so each section scrolls to a different place
+	const [opened, ...linked] = ids.slice(1, 4);
+	const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+
+	await page.goto('about:blank');
+	await page.goto(`${postPath}#${opened}`);
+	const places: number[] = [];
+	for (const id of linked) {
+		places.push(await scrollY());
+		// clicked from here, without the scrolling Playwright does before a click
+		await page
+			.locator(`article [id="${id}"] a[href="#${id}"]`)
+			.evaluate((link: HTMLElement) => link.click());
+		await expect(page).toHaveURL(new RegExp(`#${id}$`));
+		await expect.poll(scrollY).not.toBe(places.at(-1));
+	}
+
+	for (const place of places.reverse()) {
+		await page.goBack();
+		await expect.poll(scrollY).toBe(place);
+	}
+});
+
 test('a #fragment that does not exist leaves the page at the top', async ({ page }) => {
 	await page.goto(`${postPath}#no-such-section`);
 	expect(await page.evaluate(() => window.scrollY)).toBe(0);
@@ -207,12 +239,12 @@ test.describe('small screens', () => {
 	test('Escape with focus outside it leaves it open', async ({ page }) => {
 		await page.goto(postPath!);
 		await mobileSummary(page).click();
-		const main = page.locator('#main-content');
-		await main.focus();
+		const outside = page.locator('article :is(h2, h3)[id] a').first();
+		await outside.focus();
 		await page.keyboard.press('Escape');
 
 		await expect(tocNav(page).getByRole('link').first()).toBeVisible();
-		await expect(main).toBeFocused();
+		await expect(outside).toBeFocused();
 	});
 
 	test('clicking outside closes it', async ({ page }) => {

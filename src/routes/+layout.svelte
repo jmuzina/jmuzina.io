@@ -81,15 +81,25 @@
 			<Navigation />
 		</div>
 	</header>
-	<main
-		class="outline-none flex grow flex-col w-full px-6 py-8 lg:px-16"
-		id="main-content"
-		tabindex="-1"
-	>
+	<main class="outline-none flex grow flex-col w-full px-6 py-8 lg:px-16" id="main-content">
 		<div class="container mx-auto flex grow flex-col">
 			<Breadcrumbs />
 			{@render children()}
 		</div>
+		<!-- A focusable <main> takes focus from a click on any text in it, and Chromium then
+		     starts Tab over at its top. So it's focusable only while the skip link sends focus
+		     there. Without JavaScript the jump still moves where Tab starts. -->
+		<script>
+			(function () {
+				var main = document.currentScript.parentNode;
+				document.querySelector('a[href="#main-content"]').addEventListener('click', function () {
+					main.setAttribute('tabindex', '-1');
+				});
+				main.addEventListener('blur', function () {
+					main.removeAttribute('tabindex');
+				});
+			})();
+		</script>
 	</main>
 	<div class="px-6 py-6 lg:px-16 bg-surface-100-900 border-surface-200-800 border-bs">
 		<div class="container mx-auto">

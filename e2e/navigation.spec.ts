@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { getPagePaths, openNavIfCollapsed, pathDepth, tabKey, urlFor } from './helpers';
+import {
+	getPagePaths,
+	getPostPath,
+	openNavIfCollapsed,
+	pathDepth,
+	tabKey,
+	urlFor
+} from './helpers';
 
 test.describe('main navigation', () => {
 	test('every nav link is reachable from every page', async ({ page, request }) => {
@@ -51,6 +58,49 @@ test.describe('main navigation', () => {
 		await page.keyboard.press('Enter');
 		await expect(page.locator('#main-content')).toBeFocused();
 	});
+
+	for (const tag of [[], ['@no-js']]) {
+		test(
+			`Tab after the skip link continues in the main content${tag.length ? ' without JavaScript' : ''}`,
+			{ tag },
+			async ({ page, browserName }) => {
+				await page.goto('/');
+				await page.keyboard.press(tabKey(browserName));
+				await page.keyboard.press('Enter');
+				await page.keyboard.press(tabKey(browserName));
+				expect(
+					await page.evaluate(() =>
+						document.querySelector('#main-content')!.contains(document.activeElement)
+					)
+				).toBe(true);
+			}
+		);
+	}
+
+	// A click on text inside a focusable <main> would focus it, and Tab would restart at its top.
+	// The skip link makes <main> focusable for a moment, so use it first.
+	test('Tab after clicking text continues from there', async ({ page, request, browserName }) => {
+		const postPath = await getPostPath(request);
+		test.skip(!postPath, 'no posts yet');
+		await page.goto(postPath!);
+		await page.keyboard.press(tabKey(browserName));
+		await page.keyboard.press('Enter');
+		await page.keyboard.press(tabKey(browserName));
+		const paragraphs = page.locator('article p:visible');
+		const paragraph = paragraphs.nth(Math.floor((await paragraphs.count()) / 2));
+		const box = (await paragraph.boundingBox())!;
+		// the left edge of its first line, which is text rather than a link
+		await paragraph.click({ position: { x: 1, y: Math.min(8, box.height / 2) } });
+		const y = await page.evaluate(() => window.scrollY);
+		await page.keyboard.press(tabKey(browserName));
+
+		const after = await paragraph.evaluate(
+			(p) =>
+				!!(p.compareDocumentPosition(document.activeElement!) & Node.DOCUMENT_POSITION_FOLLOWING)
+		);
+		expect(after).toBe(true);
+		expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(y);
+	});
 });
 
 test.describe('mobile menu', () => {
@@ -91,12 +141,12 @@ test.describe('mobile menu', () => {
 	test('Escape with focus outside the menu leaves it alone', async ({ page }) => {
 		const toggle = page.getByRole('button', { name: 'Menu' });
 		await toggle.click();
-		const main = page.locator('#main-content');
-		await main.focus();
+		const outside = page.locator('#main-content a').first();
+		await outside.focus();
 		await page.keyboard.press('Escape');
 
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-		await expect(main).toBeFocused();
+		await expect(outside).toBeFocused();
 	});
 });
 

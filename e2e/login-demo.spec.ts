@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { expectSiteFocusRing, getSiteFocusRing, tabKey } from './helpers';
 
-const POST = '/blog/nobody-typed-your-password';
+const POST = '/blog/nobody-typed-the-password';
 
 const MODES = [
 	{
@@ -29,7 +29,7 @@ test.describe('the mode links', () => {
 			// Start in another mode with the fields filled, so a missed reload shows.
 			const from = MODES[(index + 1) % MODES.length].mode;
 			const before = await openDemo(page, from);
-			await before.getByRole('button', { name: 'Simulate autofill' }).click();
+			await before.getByRole('button', { name: 'Fill without key events' }).click();
 			await before.getByRole('link', { name: link }).click();
 
 			await expect(page).toHaveURL(new RegExp(`\\?mode=${mode}#demo$`));
@@ -73,7 +73,7 @@ test.describe('the mode links', () => {
 test.describe('the keystroke mode', () => {
 	test('stays disabled when a script fills it', async ({ page }) => {
 		const demo = await openDemo(page, 'keystroke');
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
 
 		await expect(demo.getByLabel('Email')).toHaveValue('reader@example.com');
 		await expect(demo.getByLabel('Password')).not.toHaveValue('');
@@ -99,6 +99,90 @@ test.describe('the keystroke mode', () => {
 
 		await expect(demo.getByRole('button', { name: 'Log in' })).toBeEnabled();
 	});
+
+	// A disabled button gets no click event, so the demo listens for pointerup
+	test('logs a click on the disabled button', async ({ page }) => {
+		const demo = await openDemo(page, 'keystroke');
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
+		await demo.getByRole('button', { name: 'Log in' }).click({ force: true });
+
+		await expect(
+			logEntries(demo).filter({ hasText: /^Log in clicked while disabled$/ })
+		).toHaveCount(1);
+	});
+
+	// Enter presses a button on keydown, so its keyup lands after the fill, in the form
+	test('logs the Enter that pressed Fill without key events', async ({ page }) => {
+		const demo = await openDemo(page, 'keystroke');
+		await demo.getByRole('button', { name: 'Fill without key events' }).press('Enter');
+
+		await expect(demo.getByRole('button', { name: 'Log in' })).toBeEnabled();
+		await expect(
+			logEntries(demo).filter({ hasText: /^keyup Enter on Fill without key events$/ })
+		).toHaveCount(1);
+	});
+
+	test('logs no failed click once the button is enabled', async ({ page }) => {
+		const demo = await openDemo(page, 'keystroke');
+		await demo.getByLabel('Email').pressSequentially('a@b.c');
+		await demo.getByLabel('Password').pressSequentially('x');
+		await demo.getByRole('button', { name: 'Log in' }).click();
+
+		await expect(demo.getByRole('status')).toHaveText('Logged in. (Not really: nothing was sent.)');
+		await expect(logEntries(demo).filter({ hasText: /^Log in clicked/ })).toHaveCount(0);
+	});
+});
+
+test.describe('the log', () => {
+	// Safari types a filled login one character at a time: keydown, input and keyup for each
+	test('keeps every line of a login typed one key at a time', async ({ page }) => {
+		const demo = await openDemo(page, 'submit');
+		const email = 'reader@example.com';
+		const password = 'correct horse battery staple';
+		await demo.getByLabel('Email').pressSequentially(email);
+		await demo.getByLabel('Password').pressSequentially(password);
+
+		await expect(logEntries(demo).filter({ hasText: /^keyup password:/ })).toHaveCount(
+			password.length
+		);
+		await expect(logEntries(demo).filter({ hasText: /^keydown email: 0 chars$/ })).toHaveCount(1);
+	});
+
+	test('names the animation that started', async ({ page }) => {
+		const demo = await openDemo(page, 'submit');
+		await demo
+			.getByLabel('Email')
+			.evaluate((field) =>
+				field.dispatchEvent(new AnimationEvent('animationstart', { animationName: 'fill-flash' }))
+			);
+
+		await expect(
+			logEntries(demo).filter({
+				hasText: /^animationstart \(fill-flash\) email: 0 chars, untrusted$/
+			})
+		).toHaveCount(1);
+	});
+
+	// A scoped keyframes name gets a build hash, which wouldn't match the post's sample
+	test('names its own :autofill animation as the post does', async ({ page }) => {
+		const demo = await openDemo(page, 'submit');
+		// Playwright can't autofill, so play the animation the :autofill rule names
+		await demo.getByLabel('Email').evaluate((field) => {
+			const rule = [...document.styleSheets]
+				.flatMap((sheet) => [...sheet.cssRules])
+				.find(
+					(rule): rule is CSSStyleRule =>
+						rule instanceof CSSStyleRule &&
+						rule.selectorText.includes(':autofill') &&
+						rule.style.animationName !== ''
+				);
+			field.style.animationName = rule!.style.animationName;
+		});
+
+		await expect(
+			logEntries(demo).filter({ hasText: /^animationstart \(autofill-detected\) email: 0 chars$/ })
+		).toHaveCount(1);
+	});
 });
 
 test.describe('the always-enabled mode', () => {
@@ -114,7 +198,7 @@ test.describe('the always-enabled mode', () => {
 
 	test('focuses the first invalid field and clears the status', async ({ page }) => {
 		const demo = await openDemo(page, 'submit');
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
 		await demo.getByLabel('Password').fill('');
 		await demo.getByRole('button', { name: 'Log in' }).click();
 
@@ -125,7 +209,7 @@ test.describe('the always-enabled mode', () => {
 	test('logs in after a script fills it', async ({ page }) => {
 		const demo = await openDemo(page, 'submit');
 		await demo.getByRole('button', { name: 'Log in' }).click();
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
 		await demo.getByRole('button', { name: 'Log in' }).click();
 
 		await expect(demo.getByRole('status')).toHaveText('Logged in. (Not really: nothing was sent.)');
@@ -138,8 +222,9 @@ test.describe('the always-enabled mode', () => {
 		const controls = [
 			demo.getByLabel('Email'),
 			demo.getByLabel('Password'),
-			demo.getByRole('button', { name: 'Simulate autofill' }),
-			demo.getByRole('button', { name: 'Log in' })
+			demo.getByRole('button', { name: 'Fill without key events' }),
+			demo.getByRole('button', { name: 'Log in' }),
+			demo.getByRole('region', { name: 'What the page saw' })
 		];
 
 		await controls[0].click();
@@ -158,7 +243,7 @@ for (const { mode } of MODES) {
 			() => true,
 			() => false
 		);
-		await demo.getByRole('button', { name: 'Simulate autofill' }).click();
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
 		await demo.locator('form').evaluate((form: HTMLFormElement) => {
 			try {
 				form.submit();

@@ -55,7 +55,8 @@ and the build fails if an earlier heading already has that id.
 
 Svelte components in a post render to static HTML; none of their code runs in the browser.
 Interactive content needs a plain inline script and a no-JavaScript fallback.
-The Markdown copy leaves out `<script>` blocks but keeps component tags as written.
+The Markdown copy leaves out `<script>` blocks and HTML comments but keeps component tags as
+written.
 
 ## What every post gets
 

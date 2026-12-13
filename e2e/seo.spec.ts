@@ -180,7 +180,10 @@ test('every page has a Markdown copy with the same heading', async ({ page, requ
 				''
 			);
 			expect(markdown.match(/^# .*$/gm)).toEqual([`# ${h1}`]);
-			expect(markdown.replace(/(`+)[\s\S]*?\1/g, '')).not.toMatch(/<!--|<script/i);
+			const prose = markdown.replace(/(`+)[\s\S]*?\1/g, '');
+			expect(prose).not.toMatch(/<!--|<script/i);
+			// A relative link would resolve against the .md file, not the page
+			expect(prose.match(/\]\((?![/#]|https?:|mailto:)[^)]*\)/g) ?? []).toEqual([]);
 		});
 	}
 });

@@ -38,8 +38,8 @@
 		</nav>
 
 		<p class="mb-4 text-sm text-surface-600-400">
-			Use your password manager with a made-up login, or press Simulate autofill to fill it by
-			script, as an extension would.
+			Use your password manager with a made-up login, or press Fill without key events. Like
+			Firefox's built-in manager, it fires input and change but no key events.
 		</p>
 		<!-- form.submit() skips the submit handler, and a GET would put the password in the URL.
 		     Outside a <dialog>, method="dialog" submits nowhere. -->
@@ -74,7 +74,7 @@
 					type="button"
 					data-simulate
 				>
-					Simulate autofill
+					Fill without key events
 				</button>
 				<button
 					class="btn preset-filled-primary-800-200 cursor-pointer motion-reduce:transition-none"
@@ -86,12 +86,22 @@
 			<p class="text-sm" role="status"></p>
 		</form>
 
-		<p class="mt-4 mb-2 text-sm font-semibold">What the page saw</p>
+		<p class="mt-4 mb-2 text-sm font-semibold" id="{id}-log-title">What the page saw</p>
 		<p class="mb-2 text-sm text-surface-600-400">
 			Newest first. Shows how many characters the page can read, never the value. Nothing leaves
 			this page.
 		</p>
-		<ol class="font-mono text-xs" data-log></ol>
+		<!-- Safari types a filled password one character at a time, about three lines each. A box
+		     that scrolls needs focus to scroll by keyboard. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			class="h-64 overflow-y-auto rounded-md"
+			role="region"
+			aria-labelledby="{id}-log-title"
+			tabindex="0"
+		>
+			<ol class="font-mono text-xs" data-log></ol>
+		</div>
 	</div>
 
 	<script>
@@ -105,7 +115,7 @@
 			var simulate = form.querySelector('[data-simulate]');
 			var status = form.querySelector('[role="status"]');
 			var log = root.querySelector('[data-log]');
-			var MAX_ENTRIES = 12;
+			var MAX_ENTRIES = 200;
 
 			var requested = new URLSearchParams(location.search).get('mode');
 			var current = links[0];
@@ -125,19 +135,24 @@
 				}
 			}
 
-			function record(source, field, trusted) {
+			function note(text) {
 				var entry = document.createElement('li');
-				entry.textContent =
-					source +
-					' ' +
-					field.name +
-					': ' +
-					field.value.length +
-					' chars' +
-					(isAutofilled(field) ? ', :autofill' : '') +
-					(trusted === false ? ', untrusted' : '');
+				entry.textContent = text;
 				log.insertBefore(entry, log.firstChild);
 				while (log.children.length > MAX_ENTRIES) log.removeChild(log.lastChild);
+			}
+
+			function record(source, field, trusted) {
+				note(
+					source +
+						' ' +
+						field.name +
+						': ' +
+						field.value.length +
+						' chars' +
+						(isAutofilled(field) ? ', :autofill' : '') +
+						(trusted === false ? ', untrusted' : '')
+				);
 			}
 
 			// invalid shows whether the browser's validation saw an empty field on the click that
@@ -146,7 +161,9 @@
 				['keydown', 'keyup', 'input', 'change', 'animationstart', 'invalid'].forEach(
 					function (type) {
 						field.addEventListener(type, function (event) {
-							record(type, field, event.isTrusted);
+							// Extensions can play their own fill animation, so say whose it was
+							var source = event.animationName ? type + ' (' + event.animationName + ')' : type;
+							record(source, field, event.isTrusted);
 						});
 					}
 				);
@@ -171,6 +188,25 @@
 					pair[0].dispatchEvent(new Event('change', { bubbles: true }));
 				});
 				status.textContent = 'Filled by script, no key presses.';
+			});
+
+			// A disabled button gets no click event, but pointerup still reaches it
+			form.addEventListener('pointerup', function (event) {
+				if (event.target === button && button.disabled) note('Log in clicked while disabled');
+			});
+
+			// Shows which key let the gate below through when it wasn't typed into a field, such as
+			// the Enter that pressed Fill without key events
+			form.addEventListener('keyup', function (event) {
+				if (fields.indexOf(event.target) !== -1) return;
+				var key = event.key === ' ' ? 'Space' : event.key;
+				note(
+					'keyup ' +
+						key +
+						' on ' +
+						event.target.textContent.trim() +
+						(event.isTrusted ? '' : ', untrusted')
+				);
 			});
 
 			if (mode === 'keystroke') {
@@ -210,7 +246,8 @@
 		animation-name: autofill-detected;
 	}
 
-	@keyframes autofill-detected {
+	/* Global, so the log shows the same name as the post's sample instead of a hashed one */
+	@keyframes -global-autofill-detected {
 		from {
 		}
 		to {

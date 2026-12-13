@@ -223,9 +223,17 @@
 			});
 			window.addEventListener('hashchange', function () {
 				pinTo(location.hash);
+				// The browser has scrolled to the section by now, but a frame can come before or
+				// after this, so a frame could record the reader's next scroll as the jump.
+				pinnedY = window.scrollY;
 			});
-			// a shared #section link: deferred so app.html's jump script has scrolled first
-			if (location.hash) pinTo(location.hash);
+			// A shared #section link waits for app.html's jump script, which runs at the end of
+			// <body>. A frame alone isn't enough: WebKit can paint before the parser gets there,
+			// and the jump would then read as the reader scrolling away.
+			if (location.hash)
+				document.addEventListener('DOMContentLoaded', function () {
+					pinTo(location.hash);
+				});
 			else schedule();
 
 			if (!mobile) return;

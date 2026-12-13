@@ -67,6 +67,16 @@
 				addEventListener('pagehide', function () {
 					history.scrollRestoration = 'auto';
 				});
+				// A section link within the page adds a history entry that copies the mode, so Back
+				// between sections wouldn't scroll either. Capture runs before the link adds it, and
+				// by the reader's first click the late restore on reload is over.
+				addEventListener(
+					'click',
+					function () {
+						history.scrollRestoration = 'auto';
+					},
+					{ capture: true, once: true }
+				);
 			})();
 		</script>
 	</body>

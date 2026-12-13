@@ -48,9 +48,10 @@ export function htmlToMarkdown(html: string): string {
 export function postToMarkdown(post: Post, source: string): string {
 	const body = source
 		.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
-		// Svelte's blocks start a line; ones in code fences or inline code are examples to keep.
+		// Svelte's blocks and the author's HTML comments start a line; ones in code fences or
+		// inline code are examples to keep.
 		.replace(
-			/^ {0,3}((`|~)\2{2,})[\s\S]*?^ {0,3}\1\2*[ \t]*$|^ {0,3}<(script|style)\b[\s\S]*?<\/\3>\s*/gm,
+			/^ {0,3}((`|~)\2{2,})[\s\S]*?^ {0,3}\1\2*[ \t]*$|^ {0,3}<(script|style)\b[\s\S]*?<\/\3>\s*|^ {0,3}<!--[\s\S]*?-->\s*/gm,
 			(match, fence) => (fence ? match : '')
 		)
 		.trim();

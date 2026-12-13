@@ -21,6 +21,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	test.describe(`${colorScheme} mode`, () => {
 		test.use({ colorScheme });
 
+		// Known limitation: axe only checks pages nobody has touched. In Playwright's Firefox 159
+		// with axe 4.14.1, once a text field on a site page has had focus, axe's landmark-unique and
+		// hidden-content rules crash the page ("Page crashed"). That includes the login demo after
+		// use. Chromium doesn't crash, nor does a bare page from the same origin, and the crash
+		// survives removing everything but the page's <main>. A content process crash is a browser
+		// bug, so a run after interaction has to skip those rules in Firefox.
 		test('every page has no axe violations', async ({ page, request }) => {
 			for (const path of await getPagePaths(request)) {
 				await test.step(path, async () => {
@@ -137,6 +143,9 @@ test('Tab reaches everything on every page and shows the site focus ring on each
 				const focus = await page.evaluate(
 					async ({ siteRing, exceptions }) => {
 						const el = document.activeElement;
+						// A media player's own controls are in its shadow root, so the player stays the
+						// active element while Tab moves through them. Their rings are the browser's.
+						if (el?.matches('[data-tabbed]:is(video, audio)[controls]')) return 'in player';
 						// back at the start: past the last stop, or wrapped round to the first
 						if (!el || el === document.body || el.hasAttribute('data-tabbed')) return null;
 						el.setAttribute('data-tabbed', '');
@@ -169,6 +178,7 @@ test('Tab reaches everything on every page and shows the site focus ring on each
 					leftPage = true;
 					break;
 				}
+				if (focus === 'in player') continue;
 				if (focus.ring.length) {
 					problems.push(`not the site focus ring (${focus.ring.join('; ')}): ${focus.name}`);
 				}
