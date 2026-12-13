@@ -155,9 +155,9 @@ step to work around.
   `routes.spec.ts` fails without an entry. Each page sets `<title>Page | Julie Mužina</title>`
   and has exactly one `<h1>`.
 - **Posts live at `src/routes/blog/<slug>/+page.md`** with `title`, `date` and
-  `description` frontmatter. mdsvex applies `BlogPost.svelte` by folder name; never import
-  it. mdsvex `layout` paths must be absolute. See the
-  [blog README](src/routes/blog/README.md).
+  `description` frontmatter. mdsvex wraps every post in the `blog` template
+  (`BlogPost.svelte`) by its folder; never import it. Posts use mdsvex's Markdown, not
+  CommonMark: see the [blog README](src/routes/blog/README.md).
 - **No `<title>` in `app.html`.** Browsers use the first one, so it would override every
   page's title.
 
@@ -169,7 +169,7 @@ step to work around.
 - **State goes in variants:** `peer-aria-*`, `group-open:`, `in-target:`, `empty:`,
   `motion-reduce:`, and the custom `js:` and `tall:`.
 - **CSS only when classes can't reach the target:** generated markup that needs a full
-  stylesheet (`src/prism.css`, written with `@apply`), or an element outside the
+  stylesheet (`src/highlight.css`, written with `@apply`), or an element outside the
   component (e.g. `html:has(...)`). A `<style>` block that restates utilities gets
   deleted.
 - **Gate sticky and fixed UI with `tall:`** and reserve its space with scroll padding, so

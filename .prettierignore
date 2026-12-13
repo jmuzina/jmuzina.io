@@ -9,3 +9,7 @@ build/
 
 # Miscellaneous
 /static/
+
+# mdsvex documents aren't CommonMark: Prettier would turn *bold* into _bold_, which is italic
+/src/routes/blog/*/+page.md
+/src/lib/test-fixtures/*.md

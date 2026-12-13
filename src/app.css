@@ -4,7 +4,7 @@
 @import '@skeletonlabs/skeleton';
 @import '@skeletonlabs/skeleton-svelte';
 @import 'renewed-orchid.css';
-@import './prism.css';
+@import './highlight.css';
 
 /* `.js` is set by an inline script in app.html */
 @custom-variant js (&:where(.js *));

@@ -1,4 +1,4 @@
-<!-- Nothing imports this: mdsvex applies it to every post (svelteOptions in vite.config.ts). -->
+<!-- Nothing imports this: mdsvex wraps every post in it (the `markdown` templates in vite.config.ts). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import { ChevronRight, Rss } from '@lucide/svelte';
@@ -7,11 +7,18 @@
 	import { formatPostDate } from '#lib/format.ts';
 	import type { PostMetadata } from '#lib/posts.ts';
 	import { blogPostingJsonLd } from '#lib/seo.ts';
+	import { tocHeadings } from '#lib/markdown/heading-anchors.ts';
 	import { buildTocTree, MIN_TOC_HEADINGS } from '#lib/toc.ts';
 	import TocList from './TocList.svelte';
 
-	let { children, ...metadata }: PostMetadata & { children: Snippet } = $props();
-	const { title, date, updated, description, headings = [] } = $derived(metadata);
+	// mdsvex spreads the frontmatter as props, beside what its plugins left
+	let {
+		children,
+		plugin_data,
+		...metadata
+	}: PostMetadata & { children: Snippet; plugin_data?: Record<string, unknown> } = $props();
+	const { title, date, updated, description } = $derived(metadata);
+	const headings = $derived(tocHeadings(plugin_data));
 
 	const pageTitle = $derived(`${title} | Julie Mužina`);
 	const toc = $derived(buildTocTree(headings));

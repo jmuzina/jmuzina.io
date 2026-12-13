@@ -1,20 +1,14 @@
+import { compile, HeadingIdError } from 'mdsvex/compile';
 import { describe, expect, it } from 'vitest';
-import { headingAnchors, slugify } from './heading-anchors';
+import { headingAnchors, headingSlug, slugify, tocHeadings } from './heading-anchors';
 
-type Node = Parameters<ReturnType<typeof headingAnchors>>[0];
-
-const text = (value: string): Node => ({ type: 'text', value });
-const el = (tagName: string, children: Node[], properties = {}): Node => ({
-	type: 'element',
-	tagName,
-	properties,
-	children
-});
-const run = (...children: Node[]) => {
-	const tree: Node = { type: 'root', children };
-	headingAnchors()(tree);
-	return tree.children!;
-};
+// the options vite.config.ts gives mdsvex for this plugin
+const run = (markdown: string) =>
+	compile(markdown, { heading_ids: { slug: headingSlug }, parse_plugins: [headingAnchors] });
+// the markup, without the scripts that export what plugins left
+const html = (markdown: string) => run(markdown).code.replace(/^[\s\S]*<\/script>/, '');
+const ids = (markdown: string) =>
+	[...html(markdown).matchAll(/<h\d id="([^"]*)"/g)].map((m) => m[1]);
 
 describe('slugify', () => {
 	it('lowercases, strips punctuation and accents, and hyphenates', () => {
@@ -26,91 +20,65 @@ describe('slugify', () => {
 
 describe('headingAnchors', () => {
 	it('wraps heading text in a link to its own fragment, with a hidden # cue', () => {
-		const [h2] = run(el('h2', [text('Getting started')]));
-		expect(h2.properties?.id).toBe('getting-started');
-
-		const [link] = h2.children!;
-		expect(link.tagName).toBe('a');
-		expect(link.properties).toMatchObject({
-			href: '#getting-started',
-			className: expect.arrayContaining(['heading-anchor', 'not-prose'])
-		});
-		expect(link.children![0]).toEqual(text('Getting started'));
-		expect(link.children![1].properties).toMatchObject({ ariaHidden: 'true' });
+		expect(html('## Getting started')).toMatch(
+			/^<h2 id="getting-started"><a href="#getting-started" class="heading-anchor [^"]*not-prose[^"]*">Getting started<span aria-hidden="true" class="[^"]*">#<\/span><\/a><\/h2>$/
+		);
 	});
 
-	it('covers h2 to h6 but leaves h1 (the post title) alone', () => {
-		const nodes = run(el('h1', [text('Title')]), el('h6', [text('Deep')]));
-		expect(nodes[0].properties?.id).toBeUndefined();
-		expect(nodes[1].properties?.id).toBe('deep');
+	it('keeps inline markup inside the link', () => {
+		expect(html('## Héllo, `code`')).toMatch(
+			/<h2 id="hello-code"><a [^>]*>Héllo, <code>code<\/code><span aria-hidden="true"/
+		);
+	});
+
+	it('covers h2 to h6 but leaves h1 (the post title) unlinked', () => {
+		const out = html('# Title\n\n###### Deep');
+		expect(out).toContain('<h1 id="title">Title</h1>');
+		expect(out).toContain('<h6 id="deep"><a href="#deep"');
 	});
 
 	it('finds nested headings', () => {
-		const [section] = run(el('section', [el('h3', [text('Inside')])]));
-		expect(section.children![0].properties?.id).toBe('inside');
+		expect(html('> ### Inside')).toContain('<h3 id="inside"><a href="#inside"');
 	});
 
 	it('gives repeated headings unique ids', () => {
-		const ids = run(
-			el('h2', [text('Notes')]),
-			el('h2', [text('Notes')]),
-			el('h3', [text('!!')])
-		).map((h) => h.properties?.id);
-		expect(ids).toEqual(['notes', 'notes-1', 'section']);
+		expect(ids('## Notes\n\n## Notes\n\n### !!')).toEqual(['notes', 'notes-1', 'section']);
 	});
 
 	it('never reuses an id, even when a suffixed one matches a later heading', () => {
-		const ids = run(
-			el('h2', [text('Example')]),
-			el('h2', [text('Example')]),
-			el('h2', [text('Example 1')])
-		).map((h) => h.properties?.id);
-		expect(ids).toEqual(['example', 'example-1', 'example-1-1']);
+		expect(ids('## Example\n\n## Example\n\n## Example 1')).toEqual([
+			'example',
+			'example-1',
+			'example-1-1'
+		]);
 	});
 
-	it('does not generate an id that a later heading already has', () => {
-		const ids = run(el('h2', [text('Setup')]), el('h2', [text('Other')], { id: 'setup' })).map(
-			(h) => h.properties?.id
-		);
-		expect(ids).toEqual(['setup-1', 'setup']);
+	it('leaves a heading typed as HTML as written, and keeps clear of its id', () => {
+		const out = html('<h2 id="setup">Custom</h2>\n\n## Setup');
+		expect(out).toContain('<h2 id="setup">Custom</h2>');
+		expect(ids('<h2 id="setup">Custom</h2>\n\n## Setup')).toEqual(['setup', 'setup-1']);
 	});
 
-	it('keeps an existing id', () => {
-		const [h2] = run(el('h2', [text('Custom')], { id: 'my-id' }));
-		expect(h2.properties?.id).toBe('my-id');
-		expect(h2.children![0].properties?.href).toBe('#my-id');
+	it('fails the build when a later HTML heading takes an id already given', () => {
+		expect(() => html('## Setup\n\n<h2 id="setup">Other</h2>')).toThrow(HeadingIdError);
 	});
 
 	it('does not nest links: headings containing a link only get an id', () => {
-		const inner = el('a', [text('Svelte')], { href: 'https://svelte.dev' });
-		const [h2] = run(el('h2', [text('Why '), inner]));
-		expect(h2.properties?.id).toBe('why-svelte');
-		expect(h2.children).toEqual([text('Why '), inner]);
+		expect(html('## Why [Svelte](https://svelte.dev)')).toBe(
+			'<h2 id="why-svelte">Why <a href="https://svelte.dev">Svelte</a></h2>'
+		);
 	});
 
 	it('collects h2 and h3 headings (without the # cue) for the table of contents', () => {
-		const tree: Node = {
-			type: 'root',
-			children: [
-				el('h2', [text('Intro')]),
-				el('h3', [text('Detail')]),
-				el('h4', [text('Too deep')])
-			]
-		};
-		const file: { data: { fm?: Record<string, unknown> } } = { data: { fm: { title: 'Post' } } };
-		headingAnchors()(tree, file);
-		expect(file.data.fm).toEqual({
-			title: 'Post',
-			headings: [
-				{ depth: 2, id: 'intro', text: 'Intro' },
-				{ depth: 3, id: 'detail', text: 'Detail' }
-			]
-		});
+		const { data } = run('## Intro\n\n### Detail\n\n#### Too deep\n\n## Why [it](/x)');
+		expect(tocHeadings(data)).toEqual([
+			{ depth: 2, id: 'intro', text: 'Intro' },
+			{ depth: 3, id: 'detail', text: 'Detail' },
+			{ depth: 2, id: 'why-it', text: 'Why it' }
+		]);
 	});
 
-	it('creates the frontmatter when a post has none', () => {
-		const file: { data: { fm?: Record<string, unknown> } } = { data: {} };
-		headingAnchors()({ type: 'root', children: [el('h2', [text('Only')])] }, file);
-		expect(file.data.fm?.headings).toEqual([{ depth: 2, id: 'only', text: 'Only' }]);
+	it('gives no table of contents for a post without headings', () => {
+		expect(tocHeadings(run('Just text.').data)).toEqual([]);
 	});
 });

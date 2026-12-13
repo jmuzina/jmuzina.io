@@ -62,7 +62,8 @@ Each item is a way a change can pass CI and still break a rule.
 - A `<title>` added to `app.html`.
 - A post missing `title`, `date` or `description`, an `image` without `imageAlt`, or
   sections starting below `##`.
-- A post that imports `BlogPost.svelte`, or a relative mdsvex `layout` path.
+- A post that imports `BlogPost.svelte`, or uses CommonMark syntax mdsvex reads differently
+  (`**bold**`, `*italic*`).
 
 ### Styling
 

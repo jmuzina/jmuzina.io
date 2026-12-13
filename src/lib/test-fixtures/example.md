@@ -9,7 +9,7 @@ date: 2026-01-01
 
 ## Getting started
 
-Some **bold** text and the answer is {answer}.
+Some *bold* and _italic_ text, and the answer is {answer}.
 
 ```ts
 const greeting: string = 'hello';

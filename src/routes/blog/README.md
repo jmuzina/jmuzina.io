@@ -28,13 +28,30 @@ Write Markdown. Svelte components work here too.
 | `image`       | no       | a link preview image: a path under `static/`, e.g. `/assets/blog/x.png` |
 | `imageAlt`    | if image | the preview image's alt text                                            |
 
-The build fails, naming the post, when a required field is missing.
+The build fails, naming the post, when a required field is missing or a date isn't
+written as `YYYY-MM-DD`. Quote a value that has a colon followed by a space, such as most
+titles with a colon.
 
 Leave `updated` out for typo fixes: search engines stop trusting a date that changes for
 nothing. A preview `image` should be 1200×630 pixels; it isn't shown on the post itself.
 Without one, previews use the portrait from the home page.
 
 Start sections at `##`. The `title` is the post's only `<h1>`.
+
+### Markdown
+
+Posts use [mdsvex's Markdown](https://mdsvex.pngwn.at/docs), which differs from CommonMark
+and GitHub:
+
+| Write          | For                 | Not                                |
+| -------------- | ------------------- | ---------------------------------- |
+| `*bold*`       | **bold**            | `**bold**`, which nests `<strong>` |
+| `_italic_`     | _italic_            | `*italic*`, which is bold          |
+| `~~struck~~`   | ~~struck~~          | `~struck~`, which is subscript     |
+| `{expression}` | a Svelte expression | a literal brace: write `\{`        |
+
+Heading ids come from the heading text. A heading typed as HTML with an `id` keeps it,
+and the build fails if an earlier heading already has that id.
 
 Svelte components in a post render to static HTML; none of their code runs in the browser.
 Interactive content needs a plain inline script and a no-JavaScript fallback.

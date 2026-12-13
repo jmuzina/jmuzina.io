@@ -9,7 +9,7 @@ How the site is built, and why.
 | Framework | [SvelteKit 3](https://svelte.dev/docs/kit) and Svelte 5                                              |
 | Output    | `adapter-static`: prerendered HTML, `csr = false`                                                    |
 | Styling   | [Tailwind CSS 4](https://tailwindcss.com/), [Skeleton 5](https://skeleton.dev/), Tailwind Typography |
-| Content   | [mdsvex](https://github.com/pngwn/MDsveX) with Prism highlighting                                    |
+| Content   | [mdsvex](https://mdsvex.pngwn.at/) 1, with its built-in highlighting                                 |
 | Icons     | [Lucide](https://lucide.dev/), [Boxicons](https://boxicons.com/)                                     |
 | Tests     | Vitest (unit and in-browser components), Playwright (end-to-end and screenshots), axe-core           |
 | Tooling   | pnpm 12, Node 26, ESLint, Prettier, markdownlint-cli2, Vale, ShellCheck, Dependabot                  |

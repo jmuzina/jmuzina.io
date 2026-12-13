@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
-import { headingAnchors } from './src/lib/markdown/heading-anchors.ts';
+import { headingAnchors, headingSlug } from './src/lib/markdown/heading-anchors.ts';
 
 function getGitCommitSha(): string {
 	if (process.env.PUBLIC_GIT_SHA) return process.env.PUBLIC_GIT_SHA;
@@ -34,26 +34,23 @@ export const defineGitInfo = {
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// Shared with vitest.config.ts, which otherwise can't import .md files.
-// mdsvex resolves `layout` paths relative to each Markdown file, so they must be absolute. A named
-// layout applies to every file under a folder of that name: `blog` covers all posts.
-export const svelteOptions = {
-	extensions: ['.svelte', '.md'],
-	preprocess: [
-		mdsvex({
-			extensions: ['.md'],
-			layout: { blog: fromRoot('./src/lib/components/BlogPost.svelte') },
-			rehypePlugins: [headingAnchors]
-		})
-	]
-};
+// Shared with vitest.config.ts, which otherwise can't import .md files. Every post (a +page.md
+// under src/routes/blog/) gets the blog template.
+export const markdown = () =>
+	mdsvex({
+		extensions: ['.md'],
+		templates: { blog: fromRoot('./src/lib/components/BlogPost.svelte') },
+		select_template: (id) => (id.includes('/src/routes/blog/') ? 'blog' : undefined),
+		heading_ids: { slug: headingSlug },
+		parse_plugins: [headingAnchors]
+	});
 
 export default defineConfig({
 	define: defineGitInfo,
 	plugins: [
 		tailwindcss(),
+		markdown(),
 		sveltekit({
-			...svelteOptions,
 			adapter: adapter({ precompress: true }),
 			paths: { origin: process.env.SITE_ORIGIN || 'https://jmuzina.io' }
 		}),

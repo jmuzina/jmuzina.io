@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { defineBrowserCommand, playwright } from '@vitest/browser-playwright';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineGitInfo, svelteOptions } from './vite.config.ts';
+import { defineGitInfo, markdown } from './vite.config.ts';
 
 /**
  * Testing helper that lets tests change color scheme
@@ -22,7 +22,7 @@ export default defineConfig({
 		projects: [
 			{
 				define: defineGitInfo,
-				plugins: [sveltekit(svelteOptions)],
+				plugins: [markdown(), sveltekit()],
 				test: {
 					name: 'server',
 					environment: 'node',
@@ -32,7 +32,7 @@ export default defineConfig({
 			},
 			{
 				define: defineGitInfo,
-				plugins: [tailwindcss(), sveltekit(svelteOptions)],
+				plugins: [tailwindcss(), markdown(), sveltekit()],
 				test: {
 					name: 'client',
 					// Per browser. Locally, suites from parallel worktrees share the CPU, and the default
