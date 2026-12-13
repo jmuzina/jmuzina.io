@@ -50,7 +50,13 @@ test.describe('section links', () => {
 		await expectAtSection(page);
 	});
 
-	test('going Back to one returns to where the reader was, not the section', async ({ page }) => {
+	test('going Back to one returns to where the reader was, not the section', async ({
+		page,
+		browserName
+	}) => {
+		// WebKit itself scrolls to the #fragment on a Back that misses the back/forward cache, with
+		// or without app.html's script, so it can't show whether the script got out of the way.
+		test.skip(browserName === 'webkit', 'WebKit jumps to the #fragment on Back by itself');
 		await page.goto('about:blank');
 		await page.goto(`${postPath}#${id}`);
 		await expectAtSection(page);
