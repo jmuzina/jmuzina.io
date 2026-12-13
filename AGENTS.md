@@ -6,6 +6,9 @@ before acting.
 ## Read first
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): stack, code layout, deploys.
+- [README.md](README.md#running-it-locally): local setup. `vale` and `shellcheck` are system
+  tools that `pnpm install` doesn't provide; if they're missing, say so rather than skip
+  `lint` or `lint:build`.
 - The files you'll change and their tests. Check `src/lib/` for an existing helper before
   writing one.
 - Skills live in `.github/skills/`, each linked from `.claude/skills/` for Claude Code. To
