@@ -189,8 +189,8 @@ importers:
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.65.2)
       '@boxicons/svelte':
-        specifier: ^1.0.1
-        version: 1.0.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        specifier: ^3.0.0
+        version: 3.0.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@eslint/compat':
         specifier: ^2.0.2
         version: 2.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
@@ -339,8 +339,8 @@ packages:
   '@blazediff/core@1.9.1':
     resolution: {integrity: sha512-ehg3jIkYKulZh+8om/O25vkvSsXXwC+skXmyA87FFx6A/45eqOkZsBltMw/TVteb0mloiGT8oGRTcjRAz66zaA==}
 
-  '@boxicons/svelte@1.0.1':
-    resolution: {integrity: sha512-ePh2VTkxnL8LqhfAUiMaGnm+ogL9NeZsTMdbISl6CxXS1Iim2AQme+OSjMZJR4gkYeuo918k+PeQBzFZFG+Yzg==}
+  '@boxicons/svelte@3.0.0':
+    resolution: {integrity: sha512-iEysNxuLge+ReZd2Xq5wlqqdYJerJRETmMM4h3RAHO8+Wttxqk1rydIfK6LwMyaN9BsySzh1j0fJ1KV0Zn1hJQ==}
     peerDependencies:
       svelte: '>=4.0.0'
 
@@ -2748,7 +2748,7 @@ snapshots:
 
   '@blazediff/core@1.9.1': {}
 
-  '@boxicons/svelte@1.0.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
+  '@boxicons/svelte@3.0.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
