@@ -18,6 +18,11 @@ for (const colorScheme of colorSchemes) {
 			for (const path of paths) {
 				await test.step(path, async () => {
 					await page.goto(path);
+					// Chromium's video player shows a spinner of its own at first, so no two screenshots
+					// match. Without the player, the poster is still compared.
+					await page.locator('video').evaluateAll((videos: HTMLVideoElement[]) => {
+						for (const video of videos) video.controls = false;
+					});
 					await expect
 						.soft(page)
 						.toHaveScreenshot(screenshotName(path, colorScheme), { fullPage: true });

@@ -1,5 +1,4 @@
 Architecting
-Aviv
 Bitwarden
 Boxicons
 Brooksource
@@ -10,13 +9,10 @@ Laude
 Lucide
 Magna
 Matomo
-Mazurek
 mdsvex
 (?i)preflight
-Munyendo
 OVHcloud
 prerendered
 px
 Reworld
-Roselli
 unsandboxed

@@ -88,8 +88,8 @@
 
 		<p class="mt-4 mb-2 text-sm font-semibold" id="{id}-log-title">What the page saw</p>
 		<p class="mb-2 text-sm text-surface-600-400">
-			Newest first. Shows how many characters the page can read, never the value. Nothing leaves
-			this page.
+			Newest first. Shows how many characters the page can read, never the value. An event marked
+			"untrusted" came from a script, not the browser. Nothing leaves this page.
 		</p>
 		<!-- Safari types a filled password one character at a time, about three lines each. A box
 		     that scrolls needs focus to scroll by keyboard. -->
@@ -169,11 +169,12 @@
 				);
 			});
 
-			// Built-in fill on load may fire no events at all, so take a look without one.
+			// Built-in fill on load may fire no events at all, so take a look without one. An empty
+			// form logs nothing: a line that shows up a second in makes screenshots flaky.
 			window.addEventListener('load', function () {
 				setTimeout(function () {
 					fields.forEach(function (field) {
-						record('1 s after load', field);
+						if (field.value || isAutofilled(field)) record('1 s after load', field);
 					});
 				}, 1000);
 			});
@@ -211,6 +212,10 @@
 
 			if (mode === 'keystroke') {
 				button.disabled = true;
+				// A key pressed earlier may have enabled it, which would hide what the fill shows
+				simulate.addEventListener('click', function () {
+					button.disabled = true;
+				});
 				form.addEventListener('keyup', function () {
 					button.disabled = !fields.every(function (field) {
 						return field.value;
@@ -218,14 +223,12 @@
 				});
 			}
 
+			function clearStatus() {
+				status.textContent = '';
+			}
+			form.addEventListener('input', clearStatus);
 			// invalid doesn't bubble
-			form.addEventListener(
-				'invalid',
-				function () {
-					status.textContent = '';
-				},
-				true
-			);
+			form.addEventListener('invalid', clearStatus, true);
 
 			// The browser's own validation runs first, so this only sees a form that passed it.
 			form.addEventListener('submit', function (event) {
@@ -246,7 +249,7 @@
 		animation-name: autofill-detected;
 	}
 
-	/* Global, so the log shows the same name as the post's sample instead of a hashed one */
+	/* Global, so the log shows a readable name instead of a hashed one */
 	@keyframes -global-autofill-detected {
 		from {
 		}

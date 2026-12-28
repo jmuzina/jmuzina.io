@@ -82,6 +82,17 @@ test.describe('the keystroke mode', () => {
 		await expect(logEntries(demo).filter({ hasText: 'untrusted' }).first()).toBeVisible();
 	});
 
+	test('disables the button again on a second fill', async ({ page }) => {
+		const demo = await openDemo(page, 'keystroke');
+		const fill = demo.getByRole('button', { name: 'Fill without key events' });
+		await fill.click();
+		await demo.getByLabel('Password').press('ArrowRight');
+		await expect(demo.getByRole('button', { name: 'Log in' })).toBeEnabled();
+		await fill.click();
+
+		await expect(demo.getByRole('button', { name: 'Log in' })).toBeDisabled();
+	});
+
 	// fill() sets the value and fires input, like paste from a menu: no key events
 	test('stays disabled when text arrives without key presses', async ({ page }) => {
 		const demo = await openDemo(page, 'keystroke');
@@ -148,6 +159,31 @@ test.describe('the log', () => {
 		await expect(logEntries(demo).filter({ hasText: /^keydown email: 0 chars$/ })).toHaveCount(1);
 	});
 
+	test.describe('a second after load', () => {
+		// Paused, so the look happens when the test says and not while it's still setting up
+		test.beforeEach(async ({ page }) => {
+			await page.clock.install({ time: 0 });
+			await page.clock.pauseAt(1000);
+		});
+
+		test('shows fields that were filled without any event', async ({ page }) => {
+			const demo = await openDemo(page, 'submit');
+			await demo.getByLabel('Password').evaluate((field: HTMLInputElement) => {
+				field.value = 'hunter2';
+			});
+			await page.clock.runFor(1000);
+
+			await expect(logEntries(demo)).toHaveText(['1 s after load password: 7 chars']);
+		});
+
+		test('logs nothing about an empty form', async ({ page }) => {
+			const demo = await openDemo(page, 'submit');
+			await page.clock.runFor(1000);
+
+			await expect(logEntries(demo)).toHaveCount(0);
+		});
+	});
+
 	test('names the animation that started', async ({ page }) => {
 		const demo = await openDemo(page, 'submit');
 		await demo
@@ -163,8 +199,8 @@ test.describe('the log', () => {
 		).toHaveCount(1);
 	});
 
-	// A scoped keyframes name gets a build hash, which wouldn't match the post's sample
-	test('names its own :autofill animation as the post does', async ({ page }) => {
+	// A scoped keyframes name gets a build hash, which would show up in the log
+	test('names its own :autofill animation without a build hash', async ({ page }) => {
 		const demo = await openDemo(page, 'submit');
 		// Playwright can't autofill, so play the animation the :autofill rule names
 		await demo.getByLabel('Email').evaluate((field) => {
@@ -214,6 +250,16 @@ test.describe('the always-enabled mode', () => {
 
 		await expect(demo.getByRole('status')).toHaveText('Logged in. (Not really: nothing was sent.)');
 		await expect(logEntries(demo).first()).toHaveText(/^submit password: [1-9]/);
+	});
+
+	test('editing a field clears the last result', async ({ page }) => {
+		const demo = await openDemo(page, 'submit');
+		await demo.getByRole('button', { name: 'Fill without key events' }).click();
+		await demo.getByRole('button', { name: 'Log in' }).click();
+		await expect(demo.getByRole('status')).toHaveText('Logged in. (Not really: nothing was sent.)');
+		await demo.getByLabel('Password').press('x');
+
+		await expect(demo.getByRole('status')).toHaveText('');
 	});
 
 	test('every control shows the site focus ring', async ({ page, browserName }) => {

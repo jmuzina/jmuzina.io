@@ -1,164 +1,111 @@
 ---
 title: Nobody typed the password
-date: 2026-12-01 # Placeholder: set the publish date once the findings are written.
-description: Why some login buttons stay disabled after a password manager fills the form, and which layer of the web should fix it.
+date: 2026-12-27
+description: Why some login buttons stay disabled after a password manager fills in the form, and how to fix it if it's your site.
 ---
 
 <script>
 	import LoginDemo from './LoginDemo.svelte';
 </script>
 
-[Draft: Hook, two or three sentences, in your voice. Match the clip: you pick your login from
-Firefox's dropdown, both fields fill, you click Log in and nothing happens. A key press wakes the
-button up. End on the question the post answers.]
+I was logging in to my electric company's website in Firefox on my phone. Proton Pass filled in my
+login, but the login button stayed disabled until I typed an extra character and deleted it:
+
+<figure>
+<video class="aspect-480/534 w-80" controls loop muted preload="metadata" width="480" height="534" poster="/assets/coned-login-autofill-redacted-still.png" aria-label="Screen recording of the electric company's login page on my phone">
+<source src="/assets/coned-login-autofill-redacted.mp4" type="video/mp4" />
+</video>
+<figcaption>Proton Pass fills in both fields, but tapping Log In does nothing. After I type a letter and delete it, the button is enabled and the login works. (I covered up my email address and sped up the loading.)</figcaption>
+</figure>
+
+I wanted to know what the button was waiting for, and it turns out to be a key press. Pressing an arrow
+key in one of the fields enables it, even when both fields are empty. Filling in both fields without a
+key press doesn't. (The company's app doesn't have this problem.)
+
+Here's the same thing in Firefox on my computer, with a small demo that's further down this page:
 
 <figure>
 <video class="aspect-645/345" controls muted preload="metadata" width="645" height="345" poster="/assets/firefox-password-autofill-disabled-until-kb-still.png" aria-label="Screen recording of the login demo in Firefox">
 <source src="/assets/firefox-password-autofill-disabled-until-kb.mp4" type="video/mp4" />
 </video>
-<figcaption>Firefox, with fill on page load turned off. The login is picked from Firefox's dropdown, and both fields fill. Clicking Log in does nothing, and the demo logs "Log in clicked while disabled". A key press enables the button, and the login goes through.</figcaption>
+<figcaption>Firefox fills in both fields from a saved login. Clicking Log in does nothing until a key is pressed, and then the login works.</figcaption>
 </figure>
 
-[Draft: Stakes, one or two sentences. Mayer, Munyendo, Mazurek and Aviv, "Why Users (Don't) Use
-Password Managers at a Large Educational Institution", USENIX Security 2022
-([paper](https://par.nsf.gov/servlets/purl/10343095)): 277 people at one private US university,
-February 2021. 77% of them use a password manager, and 60% use a browser's built-in one. Counting
-the manager each person uses most, Chrome's is first, for 114 of the 212 manager users (54%).
-Firefox's built-in manager is the main one for 9 of them (about 4%). 49% of manager users named
-autofill as what they like most. It measures exposure, not failures. Say plainly who this bug
-reaches: people who use Firefox's built-in manager and click.]
+If you're stuck on a page like this, typing a character and deleting it again should enable the button.
 
-[Draft: Thesis in one or two sentences. A keystroke stands in for "the user entered something".
-Autofill breaks that link, and every manager tested except Firefox's types or fakes a keystroke,
-which keeps it alive. Today only the site can fix it: stop gating, and read the values from the form
-when it's submitted.]
+I looked at what five password managers do on desktop when they fill in a form. Four of them, including
+Proton Pass's browser extension, simulate typing in some way, so the button gets enabled. Firefox
+doesn't, so its button stayed disabled.
 
-## What the site is doing
+I think that's what happened on my phone too. Proton Pass supplies the login there, but Firefox is what
+[puts it in the page](https://github.com/mozilla-firefox/firefox/blob/16abb4ad3aec02cf37f2e55b41d734c6ea426ee5/mobile/shared/actors/GeckoViewAutoFillChild.sys.mjs),
+the same way it does on desktop.
 
-[Draft: Heading is a topic; make it a claim. Show the pattern, then argue it's reasonable from the
-site's side before taking it apart. The designer wants "you can't submit yet." The developer turns
-"has the user entered something?" into "has a key been pressed?"]
+## Why the button stays disabled
 
-```html
-<form id="login">
-	<label for="email">Email</label>
-	<input id="email" type="email" autocomplete="username" />
+A page like this is trying to stop you from submitting an empty form, so it keeps the button disabled
+until it thinks you've filled in both fields. The code might look something like this:
 
-	<label for="password">Password</label>
-	<input id="password" type="password" autocomplete="current-password" />
+```js
+const form = document.querySelector('form');
+const button = form.querySelector('button');
 
-	<button type="submit" disabled>Log in</button>
-</form>
-
-<script>
-	const form = document.getElementById('login');
-	const button = form.querySelector('button');
-
-	form.addEventListener('keyup', () => {
-		button.disabled = !(form.email.value && form.password.value);
-	});
-</script>
+form.addEventListener('keyup', () => {
+	button.disabled = !(form.email.value && form.password.value);
+});
 ```
 
-## A keystroke isn't input
+The problem is that it only checks when a key is released. If the text got there some other way, the
+page doesn't notice, even though it could read both fields if it looked. Firefox filling in a login is
+one way that happens, and pasting from the right-click menu is another.
 
-[Draft: The conceptual core, a sentence or two before the table: text reaches a field in more ways
-than typing, and only some of them press a key.]
+If you use the keyboard you might never see this, because pressing Tab in the email field or Enter in
+either field is enough to run the check. If you only use the mouse, you're stuck.
 
-| How the text arrived                  | Key events?                                         | `input` event?                   | Page can read it? |
-| ------------------------------------- | --------------------------------------------------- | -------------------------------- | ----------------- |
-| Typing                                | yes                                                 | yes                              | yes               |
-| Chrome's manager, filled on page load | faked and trusted, on your first click or key press | on your first click or key press | not until then    |
-| Safari's manager                      | trusted: it types the password one key at a time    | yes, for each character          | yes               |
-| Proton Pass, Bitwarden                | faked, untrusted                                    | faked, untrusted                 | yes               |
-| Firefox's manager                     | none                                                | yes                              | yes               |
+## What each password manager does
 
-Tested on December 13, 2026, on desktop: Chrome 159 on Linux, Firefox 160 on Ubuntu, Safari 27.2 on
-macOS 27.2.1, and the Proton Pass 1.45 and Bitwarden 2026.11 extensions in Chrome. Not tested:
-1Password, extensions in Firefox, and phones.
+I tested this with the demo below on December 13, 2026, using Firefox 160, Chrome 159 and Safari 27.2 on
+desktop, and the Proton Pass 1.45 and Bitwarden 2026.11 extensions in Chrome. Apart from that one
+login, I haven't tested phones. I also haven't tried 1Password, or extensions in Firefox.
 
-## Who gets stuck
+| Password manager       | How it fills in the password             | Login button                   |
+| ---------------------- | ---------------------------------------- | ------------------------------ |
+| Firefox                | Sets the value, with no key events       | Stays disabled                 |
+| Chrome                 | Sets the value and simulates a key press | Enabled after your first click |
+| Safari                 | Types it one character at a time         | Enabled                        |
+| Proton Pass, Bitwarden | Sets the value and simulates a key press | Enabled                        |
 
-[Draft: The post's one accessibility paragraph, in your voice. In Firefox, keyboard users get past
-the gate by accident: the `keyup` from Tab or Enter lands in the form. Enter alone doesn't submit
-past a disabled button, because
-[implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
-clicks the default button only if it isn't disabled, but the `keyup` from the first Enter enables it, and
-the second submits. People who click get stuck, and likely voice-control and switch users too (not
-tested). Link the case against disabled buttons instead of arguing it again: GOV.UK Design System,
-"Disabled buttons have poor contrast and can confuse some users, so avoid them if possible"
-([GOV.UK](https://design-system.service.gov.uk/components/button/#disabled-buttons)), and Adrian
-Roselli, "Don't Disable Form Controls", February 10, 2024
-([Roselli](https://adrianroselli.com/2024/02/dont-disable-form-controls.html)).]
+Chrome simulates the key press on purpose. There's a comment about it in
+[its source code](https://chromium.googlesource.com/chromium/src/+/762cf1b452a70101e77583247f76f6531ccb293d/third_party/blink/renderer/core/exported/web_form_control_element.cc#161):
 
-## Everyone else pretends to type
+> Simulate key events in case the website checks via JS that a keyboard interaction took place.
 
-[Draft: Heading is your thesis; keep or replace it. Frame the evidence below in a sentence: every
-manager but Firefox's gets through by pressing, or pretending to press, a key.]
+Chrome needed that first click because, in my test, it filled in the login as the page loaded. When it
+does that, it shows you the login but
+[doesn't let the page read it](https://chromium.googlesource.com/chromium/src/+/23a7ddfceb46b3e4c1d8e46b0e65c67f9632f695/components/autofill/content/renderer/password_autofill_agent.cc)
+until you click or press a key, to make sure you're really using the page.
 
-Chrome fills on page load, then holds the value back from the page until your first click or key
-press. It releases it with trusted `keydown`, `input`, `change` and `keyup`, so the `keyup` enables
-the button before the click lands, and one click logs in. It fakes the keys on purpose, as seen in
-[Chrome](https://chromium.googlesource.com/chromium/src/+/762cf1b452a70101e77583247f76f6531ccb293d/third_party/blink/renderer/core/exported/web_form_control_element.cc#161):
-"Simulate key events in case the website checks via JS that a keyboard interaction took place."
-Safari types the password one character at a time, with trusted `keydown`, `input` and `keyup` for
-each. Proton Pass fakes `keydown`, `keyup`, `input` and `change`, and
-[Bitwarden](https://github.com/bitwarden/clients/blob/6f2ee59d7f2a034df10d674fae4b4bfe0cc72ebe/apps/browser/src/autofill/services/insert-autofill-content.service.ts)
-fakes the key events twice, before and after it sets the value. Only
-[Firefox](https://github.com/mozilla-firefox/firefox/blob/16abb4ad3aec02cf37f2e55b41d734c6ea426ee5/toolkit/components/passwordmgr/LoginManagerChild.sys.mjs#L3098)
-sets the value with `input` and `change` and no key events at all.
+Firefox
+[sets the value](https://github.com/mozilla-firefox/firefox/blob/16abb4ad3aec02cf37f2e55b41d734c6ea426ee5/toolkit/components/passwordmgr/LoginManagerChild.sys.mjs#L3098)
+and sends `input` and `change` events, but no key events. I think that's fair, since nobody pressed a
+key.
 
-Events a script creates have `isTrusted: false`, and the browser's own have `true`. A site that
-checks it would accept Chrome's and Safari's key events and reject Proton Pass's and Bitwarden's.
-
-The demo below is the form from above, with a log of what the page sees. Fill it with your password
-manager and click Log in.
+Here's the demo. It uses the code above and logs the events the page gets. If you want to try it
+with your own password manager, save a made-up login for `jmuzina.io` first.
 
 <LoginDemo id="demo" />
 
-<details class="my-4">
-<summary class="cursor-pointer rounded-md focus-ring">Try it with your own password manager</summary>
+## How to fix it
 
-Save a made-up login for `jmuzina.io`. The demo sends nothing, so your browser won't offer to save
-one. In Chrome, add it in Google Password Manager, at `chrome://password-manager`. In Firefox, add it
-in the password manager settings. In Safari, type it into the demo and reload the page.
+I'd rather see this fixed on the site than have Firefox start simulating key presses too. A password
+manager can't know which events a site is waiting for, but the site can be written so it doesn't need
+any of them.
 
-Then open this post in a new tab and click Log in without touching the keyboard. Firefox fills on
-page load only when it has one saved login for the site
-([Firefox](https://github.com/mozilla-firefox/firefox/blob/16abb4ad3aec02cf37f2e55b41d734c6ea426ee5/toolkit/components/passwordmgr/LoginManagerChild.sys.mjs#L3013)),
-so with more, pick yours from its list with the mouse. Chrome doesn't fill on page load in an
-incognito window
-([Chrome](https://chromium.googlesource.com/chromium/src/+/dc01652df05dc0552a2479e456b4bff96b6a86a2/components/password_manager/core/browser/password_form_filling.cc)).
-
-Without a password manager, press Fill without key events. Like Firefox's manager, it fires `input`
-and `change` but no key events, though its events are untrusted and the fields don't match
-`:autofill`.
-
-</details>
-
-## Why only the site can fix it
-
-[Draft: In your words. The built-in manager is the browser: it fills from inside the engine, so it
-can show a value while hiding it from the page, mark the field as autofilled (`:autofill`), and fire
-key events the page trusts. An extension is more JavaScript on the page that sets `.value`, fires
-events, and has to guess which ones this site listens for. Neither can know what a site counts as
-proof of typing. The site can stop asking for it.]
-
-Chrome holds a value back from the page for a reason, as seen in
-[Chrome](https://chromium.googlesource.com/chromium/src/+/23a7ddfceb46b3e4c1d8e46b0e65c67f9632f695/components/autofill/content/renderer/password_autofill_agent.cc):
-"Wait to fill until a user gesture occurs. This is to make sure that we do not fill in the DOM with a
-password until we believe the user is intentionally interacting with the page." Firefox lets the
-page read the value at once, and declined to hide it ([bug 653132](https://bugzil.la/653132)).
-
-## The fix
-
-[Draft: Keep this short. Two parts. Don't gate the button: delete `disabled`, mark `required` on the
-fields and let the browser's own validation stop an empty submit. And read the values from the form
-when it's submitted, not from a copy kept current by events, which a fill without the events it
-expects would leave empty.]
+The simplest way I know is to leave the button enabled, mark the fields as `required`, and let the
+browser check them when the form is submitted:
 
 ```html
-<form id="login" method="post" action="/login">
+<form method="post" action="/login">
 	<label for="email">Email</label>
 	<input id="email" name="email" type="email" autocomplete="username" required />
 
@@ -169,167 +116,28 @@ expects would leave empty.]
 </form>
 ```
 
-[Draft: The payoff, in your words: clicking the button is the interaction that releases Chrome's
-hidden value, so validating on submit just works.]
+People still can't submit an empty form, and the browser tells them which field they missed. You can
+try it in the demo's [always-enabled mode](/blog/nobody-typed-the-password?mode=submit#demo).
 
-In Chrome 159, one click on the always-enabled button released the values, `required` passed, and
-the submit read the saved login's 13 characters. Safari 27.2 submitted the full values too. Compare
-it in the demo's [always-enabled mode](/blog/nobody-typed-the-password?mode=submit#demo).
+GOV.UK's design system also
+[recommends avoiding disabled buttons](https://design-system.service.gov.uk/components/button/#disabled-buttons),
+because they have poor contrast and can confuse people. It doesn't use `required` like I did, though.
+It [recommends showing your own error messages](https://design-system.service.gov.uk/patterns/validation/)
+instead of the browser's. To do that, leave out `required`, add `novalidate` to the form, and use a
+`submit` handler to read the values from the form and check them.
 
-### Your own error messages
+You could also keep the disabled button and listen for `input` instead of `keyup`. Browsers send
+`input` when the text changes, whether or not a key was pressed, so that would work in Firefox. In
+Chrome, though, the button would still look disabled under two full fields until that first click.
+React's `onChange`
+[works like that too](https://react.dev/reference/react-dom/components/input#props), so a React form
+that checks there would also look disabled in Chrome until you click.
 
-[Draft: Heading is a placeholder. This is the version most design-system readers will use, since
-designs that wanted a disabled button rarely accept the browser's own bubbles. One sentence: keep the
-button enabled, validate in the submit handler, and read the values from the form.]
+## Checking your own login page
 
-```html
-<form id="login" method="post" action="/login" novalidate>
-	<label for="email">Email</label>
-	<input id="email" name="email" type="email" autocomplete="username" required />
-	<p id="email-error" hidden>Enter an email address, like name@example.com.</p>
+Save a login for your site in Firefox, open the login page in a new tab, and let Firefox fill it in (or
+pick the login from its list with the mouse). Then click the login button without touching the
+keyboard. If nothing happens, this might be why.
 
-	<label for="password">Password</label>
-	<input id="password" name="password" type="password" autocomplete="current-password" required />
-	<p id="password-error" hidden>Enter your password.</p>
-
-	<button type="submit">Log in</button>
-</form>
-
-<script>
-	const form = document.getElementById('login');
-
-	form.addEventListener('submit', (event) => {
-		event.preventDefault();
-		let firstInvalid = null;
-
-		for (const field of [form.email, form.password]) {
-			const error = document.getElementById(`${field.id}-error`);
-			const valid = field.checkValidity();
-			error.hidden = valid;
-			field.setAttribute('aria-invalid', String(!valid));
-			// A description pointing at a hidden element is still read out
-			if (valid) field.removeAttribute('aria-describedby');
-			else field.setAttribute('aria-describedby', error.id);
-			firstInvalid ??= valid ? null : field;
-		}
-
-		if (firstInvalid) {
-			firstInvalid.focus();
-			return;
-		}
-
-		// From the form, not a copy kept up to date by events
-		const { email, password } = Object.fromEntries(new FormData(form));
-		logIn(email, password);
-	});
-</script>
-```
-
-[Draft: Design systems and component libraries have the most leverage: one fix reaches every form
-built with them. Say it here, as the call to action. Give the reader the argument for their
-designer: the design's goal ("you can't submit yet") is better met by an enabled button and a clear
-error on submit. Point back to the GOV.UK link in "Who gets stuck".]
-
-To check your own login page, save a login for it in Firefox's built-in password manager. Open the
-page in a new tab, let Firefox fill the form, or pick the login from its list with the mouse, and
-click Log in without touching the keyboard. If the button stays disabled, it may be waiting for a
-keystroke.
-
-<details class="my-4">
-<summary class="cursor-pointer rounded-md focus-ring">If the button has to stay disabled</summary>
-
-[Draft: Fallback, labeled as one, so it doesn't undercut the punchline. Collapsed and last, because
-readers copy the last code they see. If a stakeholder insists on gating, the least broken version.
-It still needs the submit handler above to read from the form.]
-
-```js
-// Add to the script above, and put disabled back on the button
-const button = form.querySelector('button');
-
-function hasValue(field) {
-	if (field.value !== '') return true;
-	// Throws in browsers that don't know the selector
-	try {
-		return field.matches(':autofill');
-	} catch {
-		return false;
-	}
-}
-
-function updateSubmit() {
-	button.disabled = ![form.email, form.password].every(hasValue);
-}
-
-form.addEventListener('input', updateSubmit);
-form.addEventListener('change', updateSubmit);
-// Built-in fills on page load may fire neither event. See the CSS below.
-form.addEventListener('animationstart', updateSubmit);
-updateSubmit();
-```
-
-```css
-input:autofill {
-	animation-name: autofill-detected;
-}
-
-@keyframes autofill-detected {
-	from {
-	}
-	to {
-	}
-}
-```
-
-`:autofill` tells the page "the browser filled this" even when `.value` reads `''`. It only covers
-built-in fills: neither Proton Pass nor Bitwarden matched it. It isn't Baseline:
-[web-features](https://github.com/web-platform-dx/web-features/blob/main/features/autofill.yml)
-moved it from Baseline low to not Baseline on January 29, 2026, because Firefox matches it only for
-autofilled username and password fields ([bug 1923525](https://bugzil.la/1923525)). That's all a
-login form needs.
-
-[Draft: Stress that `hasValue` trusts `:autofill` without reading the value. That's fine, because
-the button only gates the click. Validation still runs on submit.]
-
-In the tests above, Chrome fired `animationstart` for a fill on page load before the page could read
-the value, and Safari fired it after the last typed character. [Draft: Firefox: did a fill fire
-`animationstart`?]
-
-</details>
-
-## Back to the button
-
-[Draft: Close on the hook, and fold in "whose job is it". No layer is wrong on its own, and only the
-site can fix it for every manager. Users: nobody should need a trick to get past a button, and it
-leaves out the people in "Who gets stuck". Password managers: every one tested except Firefox's
-types or fakes a keystroke to get through, and extensions still guess per site; their events can't
-be trusted. Browsers: `:autofill` gives sites a partial signal for built-in fills only, and it isn't
-Baseline. Sites: the one layer that can stop asking for proof of a keystroke.]
-
-## Full test results
-
-<details class="my-4">
-<summary class="cursor-pointer rounded-md focus-ring">Show the table</summary>
-
-<!-- A table wider than the screen scrolls, and a box that scrolls needs focus to scroll by keyboard. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="mt-2 overflow-x-auto **:whitespace-nowrap rounded-md focus-ring" role="region" aria-label="Test results" tabindex="0">
-
-| Browser     | Manager             | Filled       | Key events                            | `input`   | `change`      | Value readable           | `:autofill`        | Keystroke gate                  |
-| ----------- | ------------------- | ------------ | ------------------------------------- | --------- | ------------- | ------------------------ | ------------------ | ------------------------------- |
-| Chrome 159  | Built-in            | on load      | faked, trusted, on first click or key | with them | with them     | after first click or key | yes, at once       | one click logs in               |
-| Firefox 160 | Built-in            | on load      | none                                  | yes       | yes           | at once                  | after the events   | stuck until a key               |
-| Firefox 160 | Built-in            | picked       | none                                  | yes       | email on blur | at once                  | not recorded       | stuck, unless picked with Enter |
-| Safari 27.2 | Built-in            | picked       | typed, trusted                        | per key   | on blur       | per key                  | after the last key | passes                          |
-| Chrome 159  | Proton Pass 1.45.0  | picked       | faked, untrusted                      | faked     | faked         | at once                  | no                 | passes                          |
-| Chrome 159  | Bitwarden 2026.11.1 | not recorded | faked, untrusted, twice               | faked     | faked         | at once                  | no                 | passes                          |
-
-</div>
-
-Firefox's picked row is with fill on load turned off: `signon.autofillForms` set to `false`. Safari
-doesn't fill on load; it asks for Touch ID when you focus a field. Safari Technology Preview 256
-matched Safari 27.2.
-
-[Draft: Safari's email events were cut off by the old log limit. Confirm Safari types the email one
-character at a time too.]
-
-</details>
+Then do the same in Chrome, but look at the button before you click anything. If it looks disabled under
+two full fields, it's waiting for that first click.
