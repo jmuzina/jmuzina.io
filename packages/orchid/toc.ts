@@ -1,4 +1,4 @@
-import type { TocHeading } from './markdown/heading-anchors';
+import type { TocHeading } from './markdown/heading-anchors.js';
 
 export type TocItem = TocHeading & { children: TocItem[] };
 

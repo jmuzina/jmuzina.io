@@ -26,8 +26,8 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
-					include: ['src/**/*.{test,spec}.{js,ts}'],
-					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+					include: ['{src,packages}/**/*.{test,spec}.{js,ts}'],
+					exclude: ['**/node_modules/**', '{src,packages}/**/*.svelte.{test,spec}.{js,ts}']
 				}
 			},
 			{
@@ -48,8 +48,8 @@ export default defineConfig({
 							{ browser: 'webkit', headless: true }
 						]
 					},
-					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
-					exclude: ['src/lib/server/**']
+					include: ['{src,packages}/**/*.svelte.{test,spec}.{js,ts}'],
+					exclude: ['**/node_modules/**', 'src/lib/server/**']
 				}
 			}
 		]

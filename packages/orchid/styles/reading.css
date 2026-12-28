@@ -1,0 +1,19 @@
+/* Line lengths and spacing for pages people read. Leave it out of an app, where it would cap the
+   width of every section and link. */
+@layer base {
+	p {
+		@apply mb-2;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	p,
+	section,
+	a {
+		@apply max-w-3xl;
+	}
+}

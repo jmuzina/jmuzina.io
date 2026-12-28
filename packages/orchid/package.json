@@ -1,0 +1,42 @@
+{
+	"name": "@jmuzina/orchid",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"svelte": "./index.ts",
+	"exports": {
+		".": {
+			"types": "./index.ts",
+			"svelte": "./index.ts",
+			"default": "./index.ts"
+		},
+		"./styles.css": "./styles/index.css",
+		"./reading.css": "./styles/reading.css",
+		"./heading-anchors": {
+			"types": "./markdown/heading-anchors.d.ts",
+			"default": "./markdown/heading-anchors.js"
+		},
+		"./testing/contrast": {
+			"types": "./testing/contrast.d.ts",
+			"default": "./testing/contrast.js"
+		}
+	},
+	"peerDependencies": {
+		"@lucide/svelte": "^1.48.0",
+		"@playwright/test": "^1.65.1",
+		"@skeletonlabs/skeleton": "^5.0.1",
+		"@skeletonlabs/skeleton-svelte": "^5.0.1",
+		"@tailwindcss/typography": "^0.5.20",
+		"mdsvex": "^1.2.0",
+		"svelte": "^5.57.2",
+		"tailwindcss": "^4.3.3"
+	},
+	"peerDependenciesMeta": {
+		"@playwright/test": {
+			"optional": true
+		},
+		"mdsvex": {
+			"optional": true
+		}
+	}
+}

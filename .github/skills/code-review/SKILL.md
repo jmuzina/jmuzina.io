@@ -19,7 +19,7 @@ Don't edit files, commit or push. Report findings; the author fixes them.
 
 Read [ARCHITECTURE.md](../../../ARCHITECTURE.md), then each changed file in full, not just
 the hunks. Read the tests for each changed file. Before claiming an API, class or token
-doesn't exist, check `node_modules`, `src/app.css` or the build output.
+doesn't exist, check `node_modules`, `packages/orchid/styles/` or the build output.
 
 ## 2. Run the checks
 

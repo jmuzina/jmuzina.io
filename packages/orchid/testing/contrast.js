@@ -1,5 +1,3 @@
-import type { CDPSession, Page } from '@playwright/test';
-
 // axe checks contrast at rest only, and browsers hide :visited colors from scripts
 // (getComputedStyle reports the unvisited color). Chromium's DevTools protocol can force
 // :visited and report its real color, so this runs in Chromium only; colors don't vary by engine.
@@ -15,65 +13,70 @@ const STATES = [
 	{ name: 'focus', hover: false, force: ['focus', 'focus-visible'], outline: true }
 ];
 
-type Measurement =
-	| { skipped: true }
-	| { error: string }
-	| { text?: [ratio: number, min: number]; outline?: [ratio: number, min: number] | string };
+/**
+ * @typedef {[ratio: number, min: number]} Ratio
+ * @typedef {{ text?: Ratio; outline?: Ratio | string }} Result
+ * @typedef {{ skipped: true } | { error: string } | Result} Measurement
+ */
 
 // Runs in the page, so it can't use anything from this module.
-function measure({
-	i,
-	style,
-	outline
-}: {
-	i: number;
-	style: Record<string, string>;
-	outline: boolean;
-}): Measurement {
-	const el = document.querySelector(`[data-contrast="${i}"]`)!;
+/**
+ * @param {{ i: number; style: Record<string, string>; outline: boolean }} options
+ * @returns {Measurement}
+ */
+function measure({ i, style, outline }) {
+	const el = /** @type {Element} */ (document.querySelector(`[data-contrast="${i}"]`));
 	const rect = el.getClientRects()[0];
 	if (!rect || rect.width <= 1 || rect.height <= 1) return { skipped: true };
 	// visually hidden until focused (sr-only clips to nothing), so there's nothing to see
 	const cs = getComputedStyle(el);
 	const clipped = cs.clipPath !== 'none' || cs.clip !== 'auto';
-	const center = [rect.left + rect.width / 2, rect.top + rect.height / 2] as const;
+	const center = /** @type {const} */ ([rect.left + rect.width / 2, rect.top + rect.height / 2]);
 	if (clipped && !document.elementsFromPoint(...center).includes(el)) return { skipped: true };
 
-	const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+	const ctx = /** @type {CanvasRenderingContext2D} */ (
+		document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+	);
 	// canvas converts any CSS color (oklch included) to the sRGB the screen shows
-	const rgba = (css: string) => {
+	/** @param {string} css */
+	const rgba = (css) => {
 		ctx.clearRect(0, 0, 1, 1);
 		ctx.fillStyle = css;
 		ctx.fillRect(0, 0, 1, 1);
 		const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
 		return [r, g, b, a / 255];
 	};
-	const over = ([r, g, b, a]: number[], [R, G, B]: number[]) => [
+	/** @type {(top: number[], under: number[]) => number[]} */
+	const over = ([r, g, b, a], [R, G, B]) => [
 		r * a + R * (1 - a),
 		g * a + G * (1 - a),
 		b * a + B * (1 - a),
 		1
 	];
-	const luminance = (rgb: number[]) => {
+	/** @param {number[]} rgb */
+	const luminance = (rgb) => {
 		const [r, g, b] = rgb.map((v) => {
 			const c = v / 255;
 			return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 		});
 		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 	};
-	const ratio = (fg: number[], bg: number[]) => {
+	/** @type {(fg: number[], bg: number[]) => number} */
+	const ratio = (fg, bg) => {
 		const [hi, lo] = [luminance(over(fg, bg)), luminance(bg)].sort((x, y) => y - x);
 		return (hi + 0.05) / (lo + 0.05);
 	};
 	// what is painted at (x, y): from `from` down the stack, leaving out `skip` and its contents
-	const backgroundAt = (x: number, y: number, from: Element | null, skip: Element | null) => {
+	/** @type {(x: number, y: number, from: Element | null, skip: Element | null) => number[] | string} */
+	const backgroundAt = (x, y, from, skip) => {
 		let stack = document.elementsFromPoint(x, y);
 		if (from) {
 			if (!stack.includes(from)) return 'covered by another element';
 			stack = stack.slice(stack.indexOf(from));
 		}
 		if (skip) stack = stack.filter((e) => !skip.contains(e));
-		const layers: number[][] = [];
+		/** @type {number[][]} */
+		const layers = [];
 		for (const e of stack) {
 			const cs = getComputedStyle(e);
 			if (cs.backgroundImage !== 'none') return 'background image';
@@ -85,7 +88,9 @@ function measure({
 		return layers.reduceRight((under, layer) => over(layer, under));
 	};
 
-	const result: Exclude<Measurement, { skipped: true } | { error: string }> = {};
+	/** @type {Result} */
+
+	const result = {};
 	if (!el.matches('input, select, textarea')) {
 		const bg = backgroundAt(...center, el, null);
 		if (typeof bg === 'string') return { error: bg };
@@ -93,8 +98,8 @@ function measure({
 		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 		let hasText = false;
 		for (let node = walker.nextNode(); node && !hasText; node = walker.nextNode()) {
-			const box = node.parentElement!.getBoundingClientRect();
-			hasText = !!node.textContent!.trim() && box.width > 1 && box.height > 1;
+			const box = /** @type {Element} */ (node.parentElement).getBoundingClientRect();
+			hasText = !!node.textContent?.trim() && box.width > 1 && box.height > 1;
 		}
 		const size = parseFloat(style['font-size']);
 		const large = size >= 24 || (size >= 18.66 && Number(style['font-weight']) >= 700);
@@ -130,7 +135,11 @@ const STYLE_PROPS = [
 	'outline-color'
 ];
 
-export async function findStateContrastFailures(page: Page, cdp: CDPSession): Promise<string[]> {
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').CDPSession} cdp
+ */
+export async function findStateContrastFailures(page, cdp) {
 	const labels = await page.evaluate((selector) => {
 		const visible = [...document.querySelectorAll(selector)].filter((el) => el.checkVisibility());
 		return visible.map((el, i) => {
@@ -146,7 +155,8 @@ export async function findStateContrastFailures(page: Page, cdp: CDPSession): Pr
 	await cdp.send('DOM.enable');
 	await cdp.send('CSS.enable');
 	const { root } = await cdp.send('DOM.getDocument');
-	const failures: string[] = [];
+	/** @type {string[]} */
+	const failures = [];
 
 	for (const [i, { tag, label }] of labels.entries()) {
 		const { nodeId } = await cdp.send('DOM.querySelector', {
@@ -154,7 +164,7 @@ export async function findStateContrastFailures(page: Page, cdp: CDPSession): Pr
 			selector: `[data-contrast="${i}"]`
 		});
 		const center = await page.evaluate((i) => {
-			const el = document.querySelector(`[data-contrast="${i}"]`)!;
+			const el = /** @type {Element} */ (document.querySelector(`[data-contrast="${i}"]`));
 			el.scrollIntoView({ block: 'center', inline: 'center' });
 			const rect = el.getClientRects()[0] ?? el.getBoundingClientRect();
 			return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };

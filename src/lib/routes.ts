@@ -37,10 +37,3 @@ export const navRoutes: NavRoute[] = Object.entries(routes)
 export function getRouteLabel(pathname: string): string | undefined {
 	return routes[pathname]?.label ?? getPosts().find((post) => post.path === pathname)?.title;
 }
-
-// `true` (not `page`) inside a section, so the Blog link stays marked while reading a post.
-export function getAriaCurrent(href: string, pathname: string): 'page' | 'true' | undefined {
-	if (pathname === href) return 'page';
-	if (pathname.startsWith(`${href}/`)) return 'true';
-	return undefined;
-}

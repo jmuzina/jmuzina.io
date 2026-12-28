@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@import '@skeletonlabs/skeleton';
+@import '@skeletonlabs/skeleton-svelte';
+@import './theme.css';
+@import './code.css';
+@import './base.css';
+
+/* Tailwind skips node_modules, so an installed copy has to name its own class sources. */
+@source '../components';
+@source '../markdown';

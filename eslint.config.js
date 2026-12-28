@@ -38,5 +38,15 @@ export default defineConfig(
 				svelteConfig
 			}
 		}
+	},
+	{
+		// Other projects install Orchid without this site around it.
+		files: ['packages/**'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{ patterns: [{ regex: '^(#lib|\\$app/|\\$env/|.*/src/)', message: 'Take it as a prop.' }] }
+			]
+		}
 	}
 );

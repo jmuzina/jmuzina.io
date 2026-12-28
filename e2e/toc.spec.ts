@@ -55,7 +55,7 @@ test.describe('section links', () => {
 		browserName
 	}) => {
 		// WebKit itself scrolls to the #fragment on a Back that misses the back/forward cache, with
-		// or without app.html's script, so it can't show whether the script got out of the way.
+		// or without PageShell's script, so it can't show whether the script got out of the way.
 		test.skip(browserName === 'webkit', 'WebKit jumps to the #fragment on Back by itself');
 		await page.goto('about:blank');
 		await page.goto(`${postPath}#${id}`);

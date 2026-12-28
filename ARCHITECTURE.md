@@ -39,7 +39,7 @@ A route that needs real app behavior (e.g. an interactive map) can opt in with
 
 ```text
 src/
-├── app.html               page shell
+├── app.html               HTML document around every page
 ├── feed.css               styles feed.xml for people who open it in a browser
 ├── routes/                one folder per page
 │   ├── +layout.svelte     header, breadcrumbs, footer, analytics
@@ -52,14 +52,20 @@ src/
     ├── feed.ts            builds the Atom feed (feed.xml) from the posts
     ├── llms.ts            builds llms.txt, an index of the site for language models
     ├── page-markdown.ts   the Markdown copy of each page (<page>.md), for llms.txt
-    ├── markdown/          blog markdown plugins
-    └── components/        Svelte components
+    └── components/        the site's own Svelte components
+packages/orchid/           design system: theme, base styles, page shell, nav, breadcrumbs, articles
 e2e/                       Playwright tests, uses sitemap to find routes to test automatically
 └── visual.spec.ts-snapshots/   screenshot baselines
 scripts/
 ├── e2e-visual.sh          runs the visual tests in the Playwright Docker image
 └── e2e-visual-container.sh   the part of e2e-visual.sh that runs inside the container
 ```
+
+## Orchid, the design system
+
+[`packages/orchid`](packages/orchid/README.md) holds the styles and components other projects
+can reuse. The site installs it as a workspace package, `@jmuzina/orchid`. Site data goes in as
+props, and ESLint fails an import from the site, so Orchid can move to its own repo later.
 
 ## Deployment
 

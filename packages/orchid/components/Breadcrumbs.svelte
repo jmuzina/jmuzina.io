@@ -1,10 +1,8 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { ChevronRight } from '@lucide/svelte';
-	import { buildBreadcrumbs } from '#lib/breadcrumbs.ts';
-	import { getRouteLabel } from '#lib/routes.ts';
+	import type { Crumb } from '../breadcrumbs.ts';
 
-	const crumbs = $derived(buildBreadcrumbs(page.url.pathname, getRouteLabel));
+	let { crumbs }: { crumbs: Crumb[] } = $props();
 </script>
 
 {#if crumbs.length}
