@@ -18,72 +18,73 @@
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Analytics</h2>
 		<p>
-			I use a self-hosted instance of <a href="https://matomo.org" rel="noopener" target="_blank">
-				Matomo
-			</a> to understand how the site is used (which pages are read, where people come from). It is configured
-			to be as minimal as possible:
+			I use <a href="https://matomo.org" rel="noopener" target="_blank">Matomo</a> to understand how people
+			use the site, like which pages they read and where they come from. I host it myself, and I've set
+			it up so that:
 		</p>
 		<ul class="list-disc ps-6">
-			<li>No cookies or identifiers are stored on your device.</li>
-			<li>IP addresses are anonymized by removing the last two bytes before storage.</li>
-			<li>If your browser sends a "Do Not Track" signal, you are not tracked.</li>
-			<li>
-				Data is never shared with, or sold to, third parties, and is not used for advertising.
-			</li>
+			<li>no cookies or identifiers are stored on your device</li>
+			<li>your IP address is anonymized before it's stored, by removing its last two bytes</li>
+			<li>your visit isn't recorded if your browser sends a "Do Not Track" signal</li>
 		</ul>
-		What is collected:
+		This is what Matomo collects:
 		<ul class="list-disc ps-6">
-			<li>pages visited</li>
-			<li>time of visit</li>
-			<li>referring site (host name only)</li>
-			<li>browser</li>
-			<li>operating system</li>
-			<li>screen resolution</li>
-			<li>language</li>
-			<li>an approximate location (country) derived from your anonymized IP address</li>
+			<li>the pages you visit</li>
+			<li>the links to other sites that you click</li>
+			<li>the files you download</li>
+			<li>the time of your visit</li>
+			<li>the site you came from (only its host name, like example.com)</li>
+			<li>your browser</li>
+			<li>your operating system</li>
+			<li>your screen resolution</li>
+			<li>your language</li>
+			<li>your country, estimated from your anonymized IP address</li>
 		</ul>
-		<p>Legal basis: legitimate interest in understanding and improving this site.</p>
+		<p>
+			I never share this data with third parties or sell it to them, and I don't use it for
+			advertising. The legal basis for collecting it is my legitimate interest in understanding and
+			improving the site.
+		</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Server logs</h2>
 		<p>
-			The server hosting this site keeps short-lived access logs (IP address, requested URL, time,
-			browser) to keep the site secure and working. These logs are deleted automatically after 14
-			days.
+			When you visit, the server that hosts this site logs your IP address, the URLs you request,
+			the time and your browser. The logs are there to keep the site secure and working, and they're
+			deleted automatically after 14 days.
 		</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Retention</h2>
 		<p>
-			Raw analytics data is deleted automatically after 6 months. Only aggregated, anonymous reports
-			(e.g. "N visits to this page in March") are kept beyond that.
+			The raw analytics data is deleted automatically after 6 months. After that I only keep
+			anonymous reports that add everyone's visits together, like how many visits a page had in
+			March.
 		</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Where data is stored</h2>
-		<p>
-			The site and the analytics service run on a server provided by OVHcloud, located in Virginia,
-			USA.
-		</p>
+		<p>The site and its analytics both run on a server in Virginia, USA, provided by OVHcloud.</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Your rights</h2>
 		<p>
-			Depending on where you live, you may have the right to access, correct, or delete data about
-			you, to restrict or object to its processing, and to lodge a complaint with your local data
-			protection authority. Because the stored data is anonymized and cookieless, I usually cannot
-			link it back to you, but feel free to get in touch.
+			Depending on where you live, you may have the right to access, correct or delete the data I
+			have about you, to restrict or object to how it's processed, and to complain to your local
+			data protection authority. The analytics data is anonymized and doesn't rely on cookies, so I
+			usually can't link it back to you. The server logs aren't part of that, and they do include
+			your IP address until they're deleted. You're welcome to email me and ask about either one.
 		</p>
 	</section>
 
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl">Who is responsible</h2>
 		<p>
-			This site is run by Julie Mužina. For any privacy questions or requests, email
+			I'm Julie Mužina, and I run this site. If you have a privacy question or request, email me at
 			<a href="mailto:jmuzina@jmuzina.io">jmuzina@jmuzina.io</a>.
 		</p>
 	</section>
@@ -96,13 +97,13 @@
 				Do not record my visits
 			</label>
 			<p class="text-sm text-gray-500 dark:text-gray-300">
-				This choice is saved in your browser's local storage, not in a cookie. Clearing site data
-				resets it.
+				Your choice is saved in your browser's local storage, not in a cookie. If you clear this
+				site's data, you'll need to opt out again.
 			</p>
 		</div>
 		<p hidden id="opt-out-unavailable">
-			Your browser is blocking local storage, so the opt-out cannot be saved. You can enable "Do Not
-			Track" in your browser instead.
+			Your browser is blocking local storage, so this page can't save your choice. You can turn on
+			"Do Not Track" in your browser instead.
 		</p>
 		<script>
 			(function () {
@@ -126,7 +127,7 @@
 		</script>
 		<noscript>
 			<p>
-				JavaScript is disabled, so no analytics are collected from your visit. You can also enable
+				JavaScript is disabled, so no analytics are collected from your visit. You can also turn on
 				"Do Not Track" in your browser.
 			</p>
 		</noscript>
