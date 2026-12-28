@@ -24,7 +24,10 @@ export default defineConfig({
 		trace: 'retain-on-failure'
 	},
 	webServer: {
-		command: `pnpm run build && pnpm run preview --port ${port} --strictPort`,
+		// Playwright kills the preview server, which leaves Vite's lock behind, and CI's container
+		// never reaps the dead process, so a second run in the same job would refuse to start.
+		// --strictPort still rejects a server that is really running.
+		command: `pnpm run build && pnpm run preview --port ${port} --strictPort --bypass-lock`,
 		url: `http://localhost:${port}`,
 		// A server already on the port may be stale or another checkout's, so fail instead of
 		// testing it.
