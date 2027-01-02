@@ -3,7 +3,7 @@ import { getPosts, toPosts, type PostMetadata } from './posts';
 
 const metadata = (overrides: Partial<PostMetadata> = {}): PostMetadata => ({
 	title: 'A post',
-	date: '2026-01-01T00:00:00.000Z',
+	date: '2026-01-01',
 	description: 'About it',
 	...overrides
 });
@@ -14,7 +14,7 @@ describe('toPosts', () => {
 			'/src/routes/blog/older/+page.md': metadata({ title: 'Older' }),
 			'/src/routes/blog/newer/+page.md': metadata({
 				title: 'Newer',
-				date: '2026-03-01T00:00:00.000Z',
+				date: '2026-03-01',
 				description: 'Fresh'
 			})
 		});
@@ -58,20 +58,25 @@ describe('toPosts', () => {
 		}
 	);
 
-	it.each(['date', 'updated'] as const)(
-		'rejects a "%s" that is not an unquoted YAML date',
-		(field) => {
-			const file = '/src/routes/blog/draft/+page.md';
-			for (const value of ['2026-11-20', '2026-11-20T00:00:00Z', 'Nov 20 2026', 'soon']) {
-				expect(() => toPosts({ [file]: metadata({ [field]: value }) }), value).toThrow(
-					`${file}: frontmatter "${field}" must be an unquoted date`
-				);
-			}
-			expect(() =>
-				toPosts({ [file]: metadata({ [field]: '2026-11-20T00:00:00.000Z' }) })
-			).not.toThrow();
+	it.each(['date', 'updated'] as const)('rejects a "%s" that is not a calendar date', (field) => {
+		const file = '/src/routes/blog/draft/+page.md';
+		for (const value of ['2026-11-20T00:00:00.000Z', '2026-02-30', 'Nov 20 2026', 'soon']) {
+			expect(() => toPosts({ [file]: metadata({ [field]: value }) }), value).toThrow(
+				`${file}: frontmatter "${field}" must be a date`
+			);
 		}
-	);
+		expect(() => toPosts({ [file]: metadata({ [field]: '2026-11-20' }) })).not.toThrow();
+	});
+
+	it('gives the feed, sitemap and sort full ISO dates', () => {
+		const [post] = toPosts({
+			'/src/routes/blog/edited/+page.md': metadata({ date: '2026-11-20', updated: '2026-12-01' })
+		});
+		expect(post).toMatchObject({
+			date: '2026-11-20T00:00:00.000Z',
+			updated: '2026-12-01T00:00:00.000Z'
+		});
+	});
 
 	it('rejects an image without alt text', () => {
 		const file = '/src/routes/blog/draft/+page.md';

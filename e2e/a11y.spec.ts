@@ -1,7 +1,7 @@
 // axe catches a subset of WCAG failures; keyboard and screen reader checks still need a human.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { findStateContrastFailures } from './contrast';
+import { findStateContrastFailures } from '@jmuzina/reorchid/testing/contrast';
 import {
 	AXE_TAGS,
 	expectSiteFocusRing,

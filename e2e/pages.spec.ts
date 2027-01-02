@@ -105,7 +105,7 @@ test.describe('blog posts', () => {
 
 		const block = page.locator('pre[class*="language-"]').first();
 		test.skip((await block.count()) === 0, 'post has no code blocks');
-		const keyword = block.locator('.token.keyword').first();
+		const keyword = block.locator('.tok.keyword').first();
 		const plain = await block.evaluate((pre) => getComputedStyle(pre).color);
 		await expect(keyword).not.toHaveCSS('color', plain);
 	});

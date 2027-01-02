@@ -9,7 +9,7 @@ How the site is built, and why.
 | Framework | [SvelteKit 3](https://svelte.dev/docs/kit) and Svelte 5                                              |
 | Output    | `adapter-static`: prerendered HTML, `csr = false`                                                    |
 | Styling   | [Tailwind CSS 4](https://tailwindcss.com/), [Skeleton 5](https://skeleton.dev/), Tailwind Typography |
-| Content   | [mdsvex](https://github.com/pngwn/MDsveX) with Prism highlighting                                    |
+| Content   | [mdsvex](https://mdsvex.pngwn.at/) 1, with its built-in highlighting                                 |
 | Icons     | [Lucide](https://lucide.dev/), [Boxicons](https://boxicons.com/)                                     |
 | Tests     | Vitest (unit and in-browser components), Playwright (end-to-end and screenshots), axe-core           |
 | Tooling   | pnpm 12, Node 26, ESLint, Prettier, markdownlint-cli2, Vale, ShellCheck, Dependabot                  |
@@ -20,7 +20,9 @@ How the site is built, and why.
 `csr = false` is set in [`src/routes/+layout.ts`](src/routes/+layout.ts). The browser gets
 prerendered HTML with no Svelte runtime, router or hydration. Interactive pieces are small
 inline scripts. Every link is a full page load, so focus, scroll and screen reader
-announcements are native browser behavior.
+announcements are native browser behavior. In Chromium, speculation rules in
+[`src/app.html`](src/app.html) prefetch a linked page's HTML when the reader is likely to
+follow the link.
 
 Why not site-wide: it would ship framework JavaScript on every page for a few small
 widgets, and the client router would have to reimplement behavior full page loads already
@@ -37,7 +39,7 @@ A route that needs real app behavior (e.g. an interactive map) can opt in with
 
 ```text
 src/
-├── app.html               page shell
+├── app.html               HTML document around every page
 ├── feed.css               styles feed.xml for people who open it in a browser
 ├── routes/                one folder per page
 │   ├── +layout.svelte     header, breadcrumbs, footer, analytics
@@ -50,14 +52,19 @@ src/
     ├── feed.ts            builds the Atom feed (feed.xml) from the posts
     ├── llms.ts            builds llms.txt, an index of the site for language models
     ├── page-markdown.ts   the Markdown copy of each page (<page>.md), for llms.txt
-    ├── markdown/          blog markdown plugins
-    └── components/        Svelte components
+    └── components/        the site's own Svelte components
 e2e/                       Playwright tests, uses sitemap to find routes to test automatically
 └── visual.spec.ts-snapshots/   screenshot baselines
 scripts/
 ├── e2e-visual.sh          runs the visual tests in the Playwright Docker image
 └── e2e-visual-container.sh   the part of e2e-visual.sh that runs inside the container
 ```
+
+## Reorchid, the design system
+
+The theme, base styles, page shell, navigation, breadcrumbs and article layout are in a repo of
+their own, [Reorchid](https://github.com/jmuzina/reorchid), because other projects use
+them too. The site installs it from GitHub, at a fixed commit or tag. Site data goes in as props.
 
 ## Deployment
 

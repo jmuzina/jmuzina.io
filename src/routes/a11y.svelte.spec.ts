@@ -10,6 +10,7 @@ import { routeFileToPathname } from '#lib/sitemap.ts';
 import appHtml from '../app.html?raw';
 import Layout from './+layout.svelte';
 import HomePage from './+page.svelte';
+import AboutPage from './about/+page.svelte';
 import BlogPage from './blog/+page.svelte';
 import ExperiencePage from './experience/+page.svelte';
 import PrivacyPage from './privacy/+page.svelte';
@@ -23,6 +24,7 @@ const routes: [string, Component][] = [
 	['/', HomePage],
 	['/experience', ExperiencePage],
 	['/blog', BlogPage],
+	['/about', AboutPage],
 	['/privacy', PrivacyPage]
 ];
 

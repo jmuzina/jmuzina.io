@@ -16,22 +16,13 @@ describe('Footer.svelte', () => {
 		expect(href('Email')).toBe('mailto:jmuzina@jmuzina.io');
 	});
 
-	it('should link to the privacy page', async () => {
+	it('should link to the privacy page and the page with the credits', async () => {
 		await render(Footer);
 
-		// phones get a shield icon, wider screens the word; both are rendered (no CSS in tests)
-		const privacyLinks = page.getByRole('link', { name: 'Privacy' }).elements();
-		expect(privacyLinks).toHaveLength(2);
-		for (const link of privacyLinks) expect(link.getAttribute('href')).toBe('/privacy');
-	});
-
-	it('should credit the logo designer', async () => {
-		await render(Footer);
-
-		const creditLink = page.getByRole('link', { name: 'Diana Mužina' });
-		expect(creditLink.element().getAttribute('href')).toBe('https://dianamuzina.com');
-		// first and last name must stay separated (\s also matches the &nbsp; used here)
-		expect(creditLink.element().textContent?.replace(/\s+/g, ' ')).toBe('Diana Mužina');
+		const href = (name: string) =>
+			page.getByRole('link', { name, exact: true }).element().getAttribute('href');
+		expect(href('Privacy')).toBe('/privacy');
+		expect(href('About')).toBe('/about');
 	});
 
 	it('should render last updated info and commit link', async () => {

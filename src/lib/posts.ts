@@ -1,28 +1,31 @@
-import type { TocHeading } from './markdown/heading-anchors';
 import { routeFileToPathname } from './sitemap';
 
 export type PostMetadata = {
 	title: string;
-	/** an ISO string: mdsvex serializes YAML dates */
+	/** YYYY-MM-DD as written in the frontmatter, a full ISO string once read by getPosts */
 	date: string;
-	/** an ISO string, for a meaningful edit after publishing */
+	/** like date, for a meaningful edit after publishing */
 	updated?: string;
 	description: string;
 	/** a path under static/, for link previews */
 	image?: string;
 	imageAlt?: string;
-	/** not written by authors: added at build time by the heading-anchors plugin */
-	headings?: TocHeading[];
 };
 
 export type Post = PostMetadata & { path: string };
 
 const REQUIRED_FIELDS = ['title', 'date', 'description'] as const;
 
-// The exact form mdsvex gives an unquoted YAML date. Anything else (a quoted "2026-11-20",
-// "Nov 20 2026") would reach the feed, sitemap and post order as-is.
-const isIsoDate = (value: unknown) =>
-	typeof value === 'string' && !isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
+// mdsvex keeps YAML dates as the strings they're written as. Anything but a real calendar date
+// ("Nov 20 2026", "2026-02-30") would reach the feed, sitemap and post order as-is.
+const isDate = (value: unknown) =>
+	typeof value === 'string' &&
+	/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+	!isNaN(Date.parse(value)) &&
+	new Date(value).toISOString().startsWith(value);
+
+// Atom needs a full date-time, and the feed, sitemap and sort all read this form.
+const toIso = (date: string) => new Date(date).toISOString();
 
 // Thrown at build time, so a post missing what search results and link previews need can't ship.
 function validate(file: string, metadata: PostMetadata) {
@@ -30,8 +33,8 @@ function validate(file: string, metadata: PostMetadata) {
 		if (!metadata[field]) throw new Error(`${file}: frontmatter needs a "${field}"`);
 	}
 	for (const field of ['date', 'updated'] as const) {
-		if (metadata[field] != null && !isIsoDate(metadata[field])) {
-			throw new Error(`${file}: frontmatter "${field}" must be an unquoted date, like 2026-11-20`);
+		if (metadata[field] != null && !isDate(metadata[field])) {
+			throw new Error(`${file}: frontmatter "${field}" must be a date, like 2026-11-20`);
 		}
 	}
 	if (metadata.image && !metadata.imageAlt) {
@@ -43,7 +46,13 @@ export function toPosts(modules: Record<string, PostMetadata>): Post[] {
 	return Object.entries(modules)
 		.map(([file, metadata]) => {
 			validate(file, metadata);
-			return { ...metadata, path: routeFileToPathname(file) };
+			const { date, updated } = metadata;
+			return {
+				...metadata,
+				date: toIso(date),
+				...(updated && { updated: toIso(updated) }),
+				path: routeFileToPathname(file)
+			};
 		})
 		.filter((post): post is Post => post.path !== null)
 		.sort((a, b) => b.date.localeCompare(a.date));

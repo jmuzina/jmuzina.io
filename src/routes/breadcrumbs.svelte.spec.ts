@@ -1,12 +1,12 @@
+import { MIN_BREADCRUMB_DEPTH } from '@jmuzina/reorchid';
 import axe from 'axe-core';
 import { createRawSnippet } from 'svelte';
 import { commands } from 'vitest/browser';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { MIN_BREADCRUMB_DEPTH } from '#lib/breadcrumbs.ts';
 import { getPagePathnames } from '#lib/sitemap.ts';
-import appHtml from '../../app.html?raw';
-import Layout from '../../routes/+layout.svelte';
+import appHtml from '../app.html?raw';
+import Layout from './+layout.svelte';
 
 const appState = vi.hoisted(() => ({ page: { url: new URL('http://localhost/') } }));
 vi.mock('$app/state', () => appState);
@@ -32,7 +32,7 @@ beforeAll(() => {
 
 afterEach(() => commands.emulateColorScheme('light'));
 
-describe('Breadcrumbs.svelte', () => {
+describe('breadcrumbs', () => {
 	const shallowPages = getPagePathnames().filter(
 		(path) => path.split('/').filter(Boolean).length < MIN_BREADCRUMB_DEPTH
 	);
