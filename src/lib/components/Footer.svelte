@@ -64,7 +64,8 @@
 	</div>
 
 	{#if commitDate || commitSha}
-		<!-- phones: just the month, linked to the commit, so the footer fits on one line -->
+		<!-- phones: just the month, linked to the commit, so the footer fits on one line. The narrowest
+		     ones also hide "Updated", because some system fonts are wide. -->
 		<div class="sm:hidden text-sm text-gray-600 dark:text-gray-400 text-right">
 			{#if commitSha}
 				<a
@@ -73,7 +74,7 @@
 					rel="noopener"
 					target="_blank"
 				>
-					Updated
+					<span class="max-[24rem]:sr-only">Updated</span>
 					{#if formattedMonth}
 						<time datetime={commitDate}>{formattedMonth}</time>
 					{:else}
@@ -81,7 +82,7 @@
 					{/if}
 				</a>
 			{:else}
-				Updated
+				<span class="max-[24rem]:sr-only">Updated</span>
 				<time datetime={commitDate}>{formattedMonth}</time>
 			{/if}
 		</div>

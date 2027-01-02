@@ -45,7 +45,7 @@ test.describe('main navigation', () => {
 		});
 	}
 
-	test('the footer stays on one line from 360px up', async ({ page }) => {
+	test('the footer stays on one line', async ({ page }) => {
 		await page.goto('/');
 		const centers = () =>
 			page.locator('footer :is(a, time):visible').evaluateAll((items) =>
@@ -54,7 +54,7 @@ test.describe('main navigation', () => {
 					return top + height / 2;
 				})
 			);
-		for (const width of [360, 393, 640, 1280]) {
+		for (const width of [320, 360, 384, 640, 1280]) {
 			await page.setViewportSize({ width, height: 800 });
 			const ys = await centers();
 			expect(ys.length).toBeGreaterThan(5);
