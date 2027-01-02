@@ -91,12 +91,12 @@ test.describe('mobile menu', () => {
 	test('Escape with focus outside the menu leaves it alone', async ({ page }) => {
 		const toggle = page.getByRole('button', { name: 'Menu' });
 		await toggle.click();
-		const main = page.locator('#main-content');
-		await main.focus();
+		const outside = page.locator('#main-content a').first();
+		await outside.focus();
 		await page.keyboard.press('Escape');
 
 		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-		await expect(main).toBeFocused();
+		await expect(outside).toBeFocused();
 	});
 });
 

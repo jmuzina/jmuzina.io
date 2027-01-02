@@ -150,10 +150,10 @@ step to work around.
   - verify links into and out of it still do full page loads with correct focus and
     scroll, and the e2e suite passes
 - **Everything works without JavaScript.** Start from native HTML (`<details>`, links,
-  forms). Hide JS-only UI with the `js:` variant; `app.html` sets the `.js` class before
-  first paint, so nothing flashes. A control that does nothing until its own script runs
-  also gets the `hidden` attribute, which that script removes, so it never shows without
-  its behavior (see the nav toggle).
+  forms). Hide JS-only UI with the `js:` variant; Orchid's `PageShell` sets the `.js` class
+  before first paint, so nothing flashes. A control that does nothing until its own script
+  runs also gets the `hidden` attribute, which that script removes, so it never shows
+  without its behavior (see the nav toggle).
 - **New pages go in `src/lib/routes.ts`.** Nav and breadcrumbs read it, and
   `routes.spec.ts` fails without an entry. Each page sets `<title>Page | Julie Mužina</title>`
   and has exactly one `<h1>`.
@@ -161,6 +161,11 @@ step to work around.
   `description` frontmatter. mdsvex wraps every post in the `blog` template
   (`BlogPost.svelte`) by its folder; never import it. Posts use mdsvex's Markdown, not
   CommonMark: see the [blog README](src/routes/blog/README.md).
+- **The design system is a package.** The theme, base styles, page shell, navigation,
+  breadcrumbs and articles come from
+  [Renewed Orchid](https://github.com/jmuzina/renewed-orchid), installed as
+  `@jmuzina/renewed-orchid`. Change them there, not here or in `node_modules`, and then update
+  the version in `package.json`.
 - **No `<title>` in `app.html`.** Browsers use the first one, so it would override every
   page's title.
 
@@ -172,7 +177,7 @@ step to work around.
 - **State goes in variants:** `peer-aria-*`, `group-open:`, `in-target:`, `empty:`,
   `motion-reduce:`, and the custom `js:` and `tall:`.
 - **CSS only when classes can't reach the target:** generated markup that needs a full
-  stylesheet (`src/highlight.css`, written with `@apply`), or an element outside the
+  stylesheet (Orchid's `styles/code.css`, written with `@apply`), or an element outside the
   component (e.g. `html:has(...)`). A `<style>` block that restates utilities gets
   deleted.
 - **Gate sticky and fixed UI with `tall:`** and reserve its space with scroll padding, so
@@ -202,10 +207,10 @@ WCAG 2.2 AA is the minimum.
 ## Testing
 
 - **Every behavior change gets a test at the right level:** logic in
-  `src/**/*.spec.ts`, components in `*.svelte.spec.ts`, inline-script and cross-page
+  `*.spec.ts` next to the code, components in `*.svelte.spec.ts`, inline-script and cross-page
   behavior in `e2e/`. A component mount does run inline scripts, but on client-rendered
-  markup with no `app.html` (so no `.js` class), and the test only sees the markup after
-  the script changed it. Only e2e loads the prerendered HTML a visitor gets.
+  markup with no `app.html` (and no `.js` class unless it renders `PageShell`), and the test
+  only sees the markup after the script changed it. Only e2e loads the prerendered HTML a visitor gets.
 - **Mutation-check every new test.** Break the code it covers (revert the fix, flip a
   condition, change a limit), run the test and confirm it fails for the right reason, then
   restore the code and confirm it passes. Report the result.

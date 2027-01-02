@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import Example, { metadata, plugin_data } from './test-fixtures/example.md';
-import { tocHeadings } from './markdown/heading-anchors';
+import { tocHeadings } from '@jmuzina/renewed-orchid/heading-anchors';
 
 // Guards the mdsvex wiring in vite.config.ts (`markdown`), which dependency updates have broken.
 describe('mdsvex', () => {
@@ -23,7 +23,7 @@ describe('mdsvex', () => {
 		expect(body).toContain('<p>Some <strong>bold</strong> and <em>italic</em> text');
 		expect(body).toContain('the answer is 42');
 		expect(body).toMatch(/<pre class="twinkleplop language-ts"/);
-		// src/highlight.css colors these classes
+		// Orchid's code.css colors these classes
 		expect(body).toContain('<span class="tok keyword">const</span>');
 	});
 
