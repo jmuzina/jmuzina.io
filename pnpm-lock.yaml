@@ -198,8 +198,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))
       '@jmuzina/reorchid':
-        specifier: git+file:///home/jmuzina/projects/repos/renewed-orchid#690dca8&path:/packages/svelte
-        version: git+file:///home/jmuzina/projects/repos/renewed-orchid#690dca86604e9fefbb8f91edc79e1d053b61a47c&path:/packages/svelte(@lucide/svelte@1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(@playwright/test@1.65.2)(@skeletonlabs/skeleton@5.0.7(tailwindcss@4.3.5))(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(mdsvex@1.2.0(katex@0.16.47)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
+        specifier: github:jmuzina/reorchid#4367d7906c5d7db27acac882b8c4f85c00e30d9b&path:/packages/svelte
+        version: https://codeload.github.com/jmuzina/reorchid/tar.gz/4367d7906c5d7db27acac882b8c4f85c00e30d9b#path:/packages/svelte(@lucide/svelte@1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(@playwright/test@1.65.2)(@skeletonlabs/skeleton@5.0.7(tailwindcss@4.3.5))(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(mdsvex@1.2.0(katex@0.16.47)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)
       '@lucide/svelte':
         specifier: ^1.48.0
         version: 1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -592,8 +592,8 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@jmuzina/reorchid@git+file:///home/jmuzina/projects/repos/renewed-orchid#690dca86604e9fefbb8f91edc79e1d053b61a47c&path:/packages/svelte':
-    resolution: {commit: 690dca86604e9fefbb8f91edc79e1d053b61a47c, path: /packages/svelte, repo: file:///home/jmuzina/projects/repos/renewed-orchid, type: git}
+  '@jmuzina/reorchid@https://codeload.github.com/jmuzina/reorchid/tar.gz/4367d7906c5d7db27acac882b8c4f85c00e30d9b#path:/packages/svelte':
+    resolution: {gitHosted: true, integrity: sha512-BGASKjckv1LHI5UqDS13IK81hEEfgkMvs8Tm2ieeAX+MTQfh+2drrOcQUJXALz41vihlj9UkXTb8Wr83ZscQ0w==, path: /packages/svelte, tarball: https://codeload.github.com/jmuzina/reorchid/tar.gz/4367d7906c5d7db27acac882b8c4f85c00e30d9b}
     version: 0.1.0
     peerDependencies:
       '@lucide/svelte': ^1.48.0
@@ -2935,7 +2935,7 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@jmuzina/reorchid@git+file:///home/jmuzina/projects/repos/renewed-orchid#690dca86604e9fefbb8f91edc79e1d053b61a47c&path:/packages/svelte(@lucide/svelte@1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(@playwright/test@1.65.2)(@skeletonlabs/skeleton@5.0.7(tailwindcss@4.3.5))(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(mdsvex@1.2.0(katex@0.16.47)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
+  '@jmuzina/reorchid@https://codeload.github.com/jmuzina/reorchid/tar.gz/4367d7906c5d7db27acac882b8c4f85c00e30d9b#path:/packages/svelte(@lucide/svelte@1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0)))(@playwright/test@1.65.2)(@skeletonlabs/skeleton@5.0.7(tailwindcss@4.3.5))(@tailwindcss/typography@0.5.20(tailwindcss@4.3.5))(mdsvex@1.2.0(katex@0.16.47)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(tailwindcss@4.3.5)':
     dependencies:
       '@lucide/svelte': 1.89.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@skeletonlabs/skeleton': 5.0.7(tailwindcss@4.3.5)
