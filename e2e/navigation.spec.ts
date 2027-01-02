@@ -37,11 +37,29 @@ test.describe('main navigation', () => {
 		}
 	});
 
-	test('footer links to the privacy page', async ({ page }) => {
+	for (const path of ['/privacy', '/about']) {
+		test(`footer links to ${path}`, async ({ page }) => {
+			await page.goto('/');
+			await page.locator(`footer a[href="${path}"]`).click();
+			await expect(page).toHaveURL(urlFor(path));
+		});
+	}
+
+	test('the footer stays on one line from 360px up', async ({ page }) => {
 		await page.goto('/');
-		// phones get an icon link, wider screens a text link; exactly one is shown
-		await page.locator('footer a[href="/privacy"]:visible').click();
-		await expect(page).toHaveURL(urlFor('/privacy'));
+		const centers = () =>
+			page.locator('footer :is(a, time):visible').evaluateAll((items) =>
+				items.map((item) => {
+					const { top, height } = item.getBoundingClientRect();
+					return top + height / 2;
+				})
+			);
+		for (const width of [360, 393, 640, 1280]) {
+			await page.setViewportSize({ width, height: 800 });
+			const ys = await centers();
+			expect(ys.length).toBeGreaterThan(5);
+			expect(Math.max(...ys) - Math.min(...ys), `one line at ${width}px`).toBeLessThan(6);
+		}
 	});
 
 	test('skip link moves focus to the main content', async ({ page, browserName }) => {
