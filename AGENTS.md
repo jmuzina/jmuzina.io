@@ -30,7 +30,7 @@ No change may give these up.
   change screenshots (the post, the home page and the blog index), so commit the updated
   visual baselines with it.
 - **One design system.** All styling comes from Tailwind and Skeleton tokens (the
-  `renewed-orchid` theme).
+  `reorchid` theme).
 
 ## Commands
 
@@ -150,7 +150,7 @@ step to work around.
   - verify links into and out of it still do full page loads with correct focus and
     scroll, and the e2e suite passes
 - **Everything works without JavaScript.** Start from native HTML (`<details>`, links,
-  forms). Hide JS-only UI with the `js:` variant; Orchid's `PageShell` sets the `.js` class
+  forms). Hide JS-only UI with the `js:` variant; Reorchid's `PageShell` sets the `.js` class
   before first paint, so nothing flashes. A control that does nothing until its own script
   runs also gets the `hidden` attribute, which that script removes, so it never shows
   without its behavior (see the nav toggle).
@@ -163,8 +163,8 @@ step to work around.
   CommonMark: see the [blog README](src/routes/blog/README.md).
 - **The design system is a package.** The theme, base styles, page shell, navigation,
   breadcrumbs and articles come from
-  [Renewed Orchid](https://github.com/jmuzina/renewed-orchid), installed as
-  `@jmuzina/renewed-orchid`. Change them there, not here or in `node_modules`, and then update
+  [Reorchid](https://github.com/jmuzina/reorchid), installed as
+  `@jmuzina/reorchid`. Change them there, not here or in `node_modules`, and then update
   the version in `package.json`.
 - **No `<title>` in `app.html`.** Browsers use the first one, so it would override every
   page's title.
@@ -177,7 +177,7 @@ step to work around.
 - **State goes in variants:** `peer-aria-*`, `group-open:`, `in-target:`, `empty:`,
   `motion-reduce:`, and the custom `js:` and `tall:`.
 - **CSS only when classes can't reach the target:** generated markup that needs a full
-  stylesheet (Orchid's `styles/code.css`, written with `@apply`), or an element outside the
+  stylesheet (Reorchid's `styles/code.css`, written with `@apply`), or an element outside the
   component (e.g. `html:has(...)`). A `<style>` block that restates utilities gets
   deleted.
 - **Gate sticky and fixed UI with `tall:`** and reserve its space with scroll padding, so

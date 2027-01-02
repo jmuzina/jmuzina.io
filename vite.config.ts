@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { mdsvex } from 'mdsvex';
-import { headingAnchors, headingSlug } from '@jmuzina/renewed-orchid/heading-anchors';
+import { headingAnchors, headingSlug } from '@jmuzina/reorchid/heading-anchors';
 
 function getGitCommitSha(): string {
 	if (process.env.PUBLIC_GIT_SHA) return process.env.PUBLIC_GIT_SHA;

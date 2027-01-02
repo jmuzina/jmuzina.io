@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { Breadcrumbs, buildBreadcrumbs, Navigation, PageShell } from '@jmuzina/renewed-orchid';
+	import { Breadcrumbs, buildBreadcrumbs, Navigation, PageShell } from '@jmuzina/reorchid';
 	import { Footer, JmMark } from '#lib/components/index.ts';
 	import { FEED_PATH, FEED_TITLE } from '#lib/feed.ts';
 	import { markdownPath } from '#lib/page-markdown.ts';

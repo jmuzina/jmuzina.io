@@ -1,4 +1,4 @@
-import { MIN_BREADCRUMB_DEPTH } from '@jmuzina/renewed-orchid';
+import { MIN_BREADCRUMB_DEPTH } from '@jmuzina/reorchid';
 import axe from 'axe-core';
 import { createRawSnippet } from 'svelte';
 import { commands } from 'vitest/browser';

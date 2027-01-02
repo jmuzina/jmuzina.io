@@ -1,8 +1,8 @@
 <!-- Nothing imports this: mdsvex wraps every post in it (the `markdown` templates in vite.config.ts). -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Article } from '@jmuzina/renewed-orchid';
-	import { tocHeadings } from '@jmuzina/renewed-orchid/heading-anchors';
+	import { Article } from '@jmuzina/reorchid';
+	import { tocHeadings } from '@jmuzina/reorchid/heading-anchors';
 	import { Rss } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { FEED_PATH } from '#lib/feed.ts';

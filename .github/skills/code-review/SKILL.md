@@ -19,7 +19,7 @@ Don't edit files, commit or push. Report findings; the author fixes them.
 
 Read [ARCHITECTURE.md](../../../ARCHITECTURE.md), then each changed file in full, not just
 the hunks. Read the tests for each changed file. Before claiming an API, class or token
-doesn't exist, check `node_modules`, Orchid's `src/styles/` there, or the build output.
+doesn't exist, check `node_modules`, Reorchid's `src/styles/` there, or the build output.
 
 ## 2. Run the checks
 
@@ -67,7 +67,7 @@ Each item is a way a change can pass CI and still break a rule.
 
 ### Styling
 
-- Hex, `rgb()` or arbitrary color values instead of `renewed-orchid` tokens.
+- Hex, `rgb()` or arbitrary color values instead of `reorchid` tokens.
 - Light/dark pair classes that aren't mirrored shades (`bg-surface-100-800` doesn't exist;
   pairs are 50/950, 100/900, 200/800, ...).
 - A `<style>` block or CSS file that restates what utilities can do.

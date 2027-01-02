@@ -60,10 +60,10 @@ scripts/
 └── e2e-visual-container.sh   the part of e2e-visual.sh that runs inside the container
 ```
 
-## Renewed Orchid, the design system
+## Reorchid, the design system
 
 The theme, base styles, page shell, navigation, breadcrumbs and article layout are in a repo of
-their own, [Renewed Orchid](https://github.com/jmuzina/renewed-orchid), because other projects use
+their own, [Reorchid](https://github.com/jmuzina/reorchid), because other projects use
 them too. The site installs it from GitHub, at a fixed commit or tag. Site data goes in as props.
 
 ## Deployment
