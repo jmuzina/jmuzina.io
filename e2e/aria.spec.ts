@@ -20,7 +20,8 @@ test('every page has the same named landmarks', async ({ page, request, isMobile
 				      - link "LinkedIn"
 				    - listitem:
 				      - link "Email"
-				  - link "Diana Mužina"
+				  - link "Privacy"
+				  - link "About"
 			`);
 			// phones start with the menu collapsed behind its toggle
 			await expect(page.getByRole('banner')).toMatchAriaSnapshot(

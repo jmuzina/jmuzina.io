@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type Locator, type Page } from '@playwr
 
 // best-practice carries the structural rules (heading-order, region, landmark-*), which have no
 // WCAG tag. Keep in sync with the vitest axe suites (src/routes/a11y.svelte.spec.ts,
-// src/lib/components/Breadcrumbs.svelte.spec.ts).
+// src/routes/breadcrumbs.svelte.spec.ts).
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 // From the built sitemap, so new pages and posts are tested without touching the tests. Its locs

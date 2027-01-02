@@ -1,10 +1,12 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { Breadcrumbs, Footer, Navigation } from '#lib/components/index.ts';
+	import { Breadcrumbs, buildBreadcrumbs, Navigation, PageShell } from '@jmuzina/reorchid';
+	import { Footer, JmMark } from '#lib/components/index.ts';
 	import { FEED_PATH, FEED_TITLE } from '#lib/feed.ts';
 	import { markdownPath } from '#lib/page-markdown.ts';
 	import { getPosts } from '#lib/posts.ts';
+	import { getRouteLabel, navRoutes } from '#lib/routes.ts';
 	import { getSocialImage } from '#lib/seo.ts';
 
 	let { children } = $props();
@@ -68,32 +70,18 @@
 	{/if}
 </svelte:head>
 
-<a
-	class="sr-only focus:not-sr-only focus:absolute inset-s-4 inset-bs-4 z-10 focus:px-4 focus:py-2 bg-surface-50-950 border border-surface-200-800 shadow-lg visited:text-brand-light dark:visited:text-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2"
-	href="#main-content"
->
-	Skip to main content
-</a>
-
-<div class="flex min-h-svh flex-col">
-	<header class="px-6 py-3 lg:px-16 bg-surface-100-900 border-surface-200-800 border-be">
-		<div class="container mx-auto">
-			<Navigation />
-		</div>
-	</header>
-	<main
-		class="outline-none flex grow flex-col w-full px-6 py-8 lg:px-16"
-		id="main-content"
-		tabindex="-1"
-	>
-		<div class="container mx-auto flex grow flex-col">
-			<Breadcrumbs />
-			{@render children()}
-		</div>
-	</main>
-	<div class="px-6 py-6 lg:px-16 bg-surface-100-900 border-surface-200-800 border-bs">
-		<div class="container mx-auto">
-			<Footer />
-		</div>
-	</div>
-</div>
+<PageShell>
+	{#snippet header()}
+		<Navigation brand="Julie Mužina" items={navRoutes} pathname={page.url.pathname}>
+			{#snippet logo()}
+				<!-- decorative: the name link beside it carries the accessible label -->
+				<JmMark class="size-10 shrink-0" />
+			{/snippet}
+		</Navigation>
+	{/snippet}
+	<Breadcrumbs crumbs={buildBreadcrumbs(page.url.pathname, getRouteLabel)} />
+	{@render children()}
+	{#snippet footer()}
+		<Footer />
+	{/snippet}
+</PageShell>

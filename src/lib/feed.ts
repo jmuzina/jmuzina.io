@@ -30,7 +30,7 @@ export function buildFeed(origin: string, posts: Post[]): string {
 
 	// Browsers dropped XSLT, so people opening the feed get this XHTML copy, styled by feed.css.
 	// Feed readers ignore it as foreign markup. Atom only allows that before the entries.
-	const page = `\t<body xmlns="http://www.w3.org/1999/xhtml" class="min-h-svh bg-surface-50-950 px-6 py-8 lg:px-16" data-theme="renewed-orchid">
+	const page = `\t<body xmlns="http://www.w3.org/1999/xhtml" class="min-h-svh bg-surface-50-950 px-6 py-8 lg:px-16" data-theme="reorchid">
 		<title>Feed | ${escapeXml(AUTHOR)}</title>
 		<meta content="width=device-width, initial-scale=1" name="viewport"/>
 		<main class="container mx-auto flex max-w-prose flex-col gap-6">
