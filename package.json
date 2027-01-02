@@ -33,7 +33,7 @@
 		"@boxicons/svelte": "^1.0.1",
 		"@eslint/compat": "^2.0.2",
 		"@eslint/js": "^10.0.1",
-		"@jmuzina/renewed-orchid": "git+file:///home/jmuzina/projects/repos/renewed-orchid#78118ce&path:/packages/svelte",
+		"@jmuzina/renewed-orchid": "git+file:///home/jmuzina/projects/repos/renewed-orchid#1e4cc4b&path:/packages/svelte",
 		"@lucide/svelte": "^1.48.0",
 		"@playwright/test": "^1.65.1",
 		"@skeletonlabs/skeleton": "^5.0.1",
